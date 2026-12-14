@@ -43,15 +43,16 @@
 .widget-buttons-grid button.active,
 .widget-buttons-grid togglebutton:checked,
 .widget-buttons-grid flowboxchild > togglebutton:checked {
-  background: linear-gradient(135deg, @bg-selected, @accent2);
-  color: @noti-bg-darker;
+  background: @pop;            /* color de contraste del tema, con relieve */
+  color: @pop-fg;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.30), 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 /* ── Volumen y brillo ──────────────────────────────────── */
 .widget-volume, .widget-backlight { margin: 2px 14px; padding: 4px 6px; }
 .widget-volume label, .widget-backlight label { font-family: "CaskaydiaMono Nerd Font"; font-size: 18px; color: @bg-selected; }
 scale trough { min-height: 8px; border-radius: 8px; background: alpha(@noti-close-bg, 0.9); }
-scale highlight { border-radius: 8px; background: linear-gradient(90deg, @bg-selected, @accent2); }
+scale highlight { border-radius: 8px; background: @bg-selected; }
 scale slider { min-width: 16px; min-height: 16px; border-radius: 50%; background: @text-color; box-shadow: none; }
 
 /* ── Música ────────────────────────────────────────────── */

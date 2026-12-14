@@ -52,6 +52,7 @@ cat > "$HOME/.config/hypr/hyprlock-theme.conf" <<EOF
 \$accent = rgba(${accent}ee)
 \$accent2 = rgba(${accent2}ee)
 \$fail = rgba(${red}ee)
+\$pop = rgba(${pop:-$accent}ee)
 EOF
 
 ############################

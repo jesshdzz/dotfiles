@@ -14,6 +14,10 @@ fi
 source "$THEMES/$theme/colors"
 ln -sfn "$THEMES/$theme" "$THEMES/current"
 
+# Color de contraste (si el tema no lo define, se usa el acento)
+pop="${pop:-$accent}"
+if [[ "$mode" == light ]]; then pop_fg="$fg"; else pop_fg="$bg"; fi
+
 # Colores en formato rgb para los CSS con transparencia
 rgb() { printf '%d, %d, %d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
 
@@ -49,6 +53,8 @@ cat > "$HOME/.config/waybar/theme.css" <<EOF
 @define-color green   #$c2;
 @define-color cyan    #$c6;
 @define-color magenta #$c5;
+@define-color pop     #$pop;
+@define-color pop_fg  #$pop_fg;
 EOF
 
 ############################
@@ -125,6 +131,8 @@ cat > "$HOME/.config/swaync/theme.css" <<CSS
 @define-color bg-selected #$accent;
 @define-color accent2 #$accent2;
 @define-color urgent #$red;
+@define-color pop #$pop;
+@define-color pop-fg #$pop_fg;
 CSS
 
 ############################
@@ -182,7 +190,7 @@ image, label { color: #$fg; }
 progressbar:disabled, image:disabled { opacity: 0.5; }
 progressbar { min-height: 8px; border-radius: 8px; }
 progressbar trough { background: #$inactive; border-radius: 8px; min-height: 8px; }
-progressbar progress { background: linear-gradient(90deg, #$accent, #$accent2); border-radius: 8px; min-height: 8px; }
+progressbar progress { background: #$accent; border-radius: 8px; min-height: 8px; }
 EOF
 
 ############################

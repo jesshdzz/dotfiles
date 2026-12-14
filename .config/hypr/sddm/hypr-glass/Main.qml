@@ -1,4 +1,4 @@
-// Hypr Glass · tema de SDDM a juego con hyprlock
+// Hypr Glass · tema de SDDM a juego con hyprlock (estilo editorial)
 import QtQuick
 import QtQuick.Effects
 
@@ -9,12 +9,11 @@ Rectangle {
     color: config.bg
 
     // ── Colores y fuentes (theme.conf) ───────────────────────
-    readonly property color cBg:      config.bg
-    readonly property color cFg:      config.fg
-    readonly property color cDim:     config.dim
-    readonly property color cAccent:  config.accent
-    readonly property color cAccent2: config.accent2
-    readonly property color cRed:     config.red
+    readonly property color cBg:   config.bg
+    readonly property color cFg:   config.fg
+    readonly property color cPop:  config.pop || config.accent
+    readonly property color cRed:  config.red
+    readonly property color cSoft: Qt.rgba(cFg.r, cFg.g, cFg.b, 0.75)
     readonly property string fontUi:   "Adwaita Sans"
     readonly property string fontIcon: "CaskaydiaMono Nerd Font"
     function icon(cp) { return String.fromCodePoint(cp) }
@@ -36,14 +35,13 @@ Rectangle {
     readonly property string realName: users.count ? users.get(userIndex).real.split(" ")[0] : ""
     readonly property string sessionName: sessions.count ? sessions.get(sessionIndex).sname : ""
 
-    // ── Fondo desenfocado ────────────────────────────────────
+    // ── Fondo con difuminado ligero ──────────────────────────
     Image {
         id: wallpaper
         anchors.fill: parent
-        anchors.margins: -100
+        anchors.margins: -60
         source: config.background
         fillMode: Image.PreserveAspectCrop
-        asynchronous: false
         visible: false
     }
     MultiEffect {
@@ -51,115 +49,70 @@ Rectangle {
         source: wallpaper
         autoPaddingEnabled: false
         blurEnabled: true
-        blurMax: 64
-        blur: 1.0
-        brightness: -0.12
-        saturation: 0.15
-    }
-    Rectangle {      // degradado oscuro hacia abajo
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.10) }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.55) }
-        }
+        blurMax: 48
+        blur: 0.7
+        brightness: -0.1
     }
 
     // ── Reloj ────────────────────────────────────────────────
     property date now: new Date()
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
-    function greeting() {
-        var h = now.getHours()
-        return h < 12 ? "Buenos días" : (h < 19 ? "Buenas tardes" : "Buenas noches")
-    }
-
+    // ── Abajo a la izquierda: hora, fecha y contraseña ───────
     Column {
-        id: center
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: -40
+        id: block
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 96; bottomMargin: 80 }
         spacing: 0
         opacity: 0
-        Component.onCompleted: { opacity = 1; anchors.verticalCenterOffset = -60 }
+        Component.onCompleted: { opacity = 1; anchors.bottomMargin = 90 }
         Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-        Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
 
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.locale("es_MX").toString(root.now, "dddd · d 'de' MMMM").toUpperCase()
-            color: root.cAccent
-            font { family: root.fontUi; pixelSize: 20; weight: Font.Bold; letterSpacing: 1.5 }
-            bottomPadding: 6
-        }
-        Text {
-            id: hours
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatTime(root.now, "HH")
-            color: root.cAccent
-            font { family: root.fontUi; pixelSize: 210; weight: Font.Black }
-            height: 175
-            verticalAlignment: Text.AlignVCenter
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatTime(root.now, "mm")
+            text: Qt.formatTime(root.now, "HH:mm")
             color: root.cFg
-            font { family: root.fontUi; pixelSize: 210; weight: Font.Black }
-            height: 175
-            verticalAlignment: Text.AlignVCenter
+            font { family: root.fontUi; pixelSize: 176; weight: Font.ExtraLight }
+            height: 168
+            verticalAlignment: Text.AlignBottom
+            leftPadding: -8
+            layer.enabled: true
+            layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 0.5; shadowColor: "#99000000"; shadowVerticalOffset: 2 }
         }
-        Item { width: 1; height: 28 }
-
-        // Saludo + selector de usuario (clic para cambiar si hay varios)
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.greeting() + ", " + root.realName
-            color: Qt.rgba(root.cFg.r, root.cFg.g, root.cFg.b, 0.8)
-            font { family: root.fontUi; pixelSize: 24; weight: Font.Medium }
-            MouseArea {
-                anchors.fill: parent
-                enabled: users.count > 1
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: root.userIndex = (root.userIndex + 1) % users.count
-            }
+            text: Qt.locale("es_MX").toString(root.now, "dddd d 'de' MMMM")
+            color: root.cSoft
+            font { family: root.fontUi; pixelSize: 29 }
+            topPadding: 6
+            bottomPadding: 28
+            layer.enabled: true
+            layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 0.4; shadowColor: "#99000000"; shadowVerticalOffset: 2 }
         }
-        Item { width: 1; height: 22 }
 
-        // ── Contraseña ───────────────────────────────────────
+        // Campo de contraseña discreto
         Item {
             id: field
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 380; height: 58
+            width: 340; height: 48
             property bool failed: false
 
-            Rectangle {      // borde con degradado
-                anchors.fill: parent
-                radius: height / 2
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: field.failed ? root.cRed : root.cAccent }
-                    GradientStop { position: 1.0; color: field.failed ? root.cRed : root.cAccent2 }
-                }
-                opacity: password.activeFocus ? 1 : 0.7
-                Behavior on opacity { NumberAnimation { duration: 200 } }
-            }
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: 2
                 radius: height / 2
-                color: Qt.rgba(root.cBg.r, root.cBg.g, root.cBg.b, 0.82)
+                color: Qt.rgba(0, 0, 0, 0.25)
+                border.width: password.activeFocus ? 1.5 : 1
+                border.color: field.failed ? root.cRed : (password.text.length ? root.cPop : root.cSoft)
+                Behavior on border.color { ColorAnimation { duration: 200 } }
             }
 
             TextInput {
                 id: password
                 anchors.fill: parent
-                anchors.leftMargin: 28; anchors.rightMargin: 58
+                anchors.leftMargin: 22; anchors.rightMargin: 22
                 verticalAlignment: TextInput.AlignVCenter
-                horizontalAlignment: TextInput.AlignHCenter
                 echoMode: TextInput.Password
                 passwordCharacter: "●"
                 color: root.cFg
-                selectionColor: root.cAccent
-                font { family: root.fontUi; pixelSize: 18; letterSpacing: 3 }
+                selectionColor: root.cPop
+                font { family: root.fontUi; pixelSize: 15; letterSpacing: 3 }
                 focus: true
                 clip: true
                 Keys.onReturnPressed: root.doLogin()
@@ -167,45 +120,23 @@ Rectangle {
                 onTextChanged: if (text.length) field.failed = false
 
                 Text {
-                    anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
                     visible: !password.text.length
-                    text: field.failed ? "Contraseña incorrecta" : (keyboard.capsLock ? "Bloq Mayús activado" : "Contraseña…")
-                    color: field.failed ? root.cRed : Qt.rgba(root.cFg.r, root.cFg.g, root.cFg.b, 0.5)
-                    font { family: root.fontUi; pixelSize: 17; italic: true }
+                    text: field.failed ? "Contraseña incorrecta"
+                          : (keyboard.capsLock ? "Bloq Mayús activado" : "Contraseña de " + root.realName)
+                    color: field.failed ? root.cRed : Qt.rgba(root.cFg.r, root.cFg.g, root.cFg.b, 0.55)
+                    font { family: root.fontUi; pixelSize: 15 }
                 }
-            }
-
-            // Botón de entrar
-            Rectangle {
-                id: go
-                width: 44; height: 44; radius: 22
-                anchors.right: parent.right; anchors.rightMargin: 7
-                anchors.verticalCenter: parent.verticalCenter
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: root.cAccent }
-                    GradientStop { position: 1.0; color: root.cAccent2 }
-                }
-                scale: goMouse.pressed ? 0.9 : (goMouse.containsMouse ? 1.08 : 1)
-                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
-                Text {
-                    anchors.centerIn: parent
-                    text: root.icon(0xF0054)          // flecha
-                    color: root.cBg
-                    font { family: root.fontIcon; pixelSize: 22 }
-                }
-                MouseArea { id: goMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.doLogin() }
             }
 
             // Sacudida al fallar
             SequentialAnimation {
                 id: shake
-                loops: 1
-                PropertyAnimation { target: field; property: "anchors.horizontalCenterOffset"; to: -14; duration: 50 }
-                PropertyAnimation { target: field; property: "anchors.horizontalCenterOffset"; to: 14;  duration: 70 }
-                PropertyAnimation { target: field; property: "anchors.horizontalCenterOffset"; to: -9;  duration: 60 }
-                PropertyAnimation { target: field; property: "anchors.horizontalCenterOffset"; to: 6;   duration: 60 }
-                PropertyAnimation { target: field; property: "anchors.horizontalCenterOffset"; to: 0;   duration: 50 }
+                PropertyAnimation { target: field; property: "x"; to: -12; duration: 50 }
+                PropertyAnimation { target: field; property: "x"; to: 12;  duration: 70 }
+                PropertyAnimation { target: field; property: "x"; to: -7;  duration: 60 }
+                PropertyAnimation { target: field; property: "x"; to: 4;   duration: 60 }
+                PropertyAnimation { target: field; property: "x"; to: 0;   duration: 50 }
             }
         }
     }
@@ -225,72 +156,35 @@ Rectangle {
         }
     }
 
-    // ── Abajo a la izquierda: sesión (clic para cambiar) ─────
-    Rectangle {
-        id: sessionPill
-        anchors { left: parent.left; bottom: parent.bottom; margins: 36 }
-        height: 44; radius: 22
-        width: sessionRow.implicitWidth + 36
-        color: sessionMouse.containsMouse ? Qt.rgba(root.cFg.r, root.cFg.g, root.cFg.b, 0.12) : Qt.rgba(root.cBg.r, root.cBg.g, root.cBg.b, 0.55)
-        Behavior on color { ColorAnimation { duration: 200 } }
-        Row {
-            id: sessionRow
-            anchors.centerIn: parent
-            spacing: 10
-            Text { text: root.icon(0xF0379); color: root.cAccent; font { family: root.fontIcon; pixelSize: 18 } anchors.verticalCenter: parent.verticalCenter }
-            Text { text: root.sessionName; color: root.cFg; font { family: root.fontUi; pixelSize: 15; weight: Font.Medium } anchors.verticalCenter: parent.verticalCenter }
-            Text { visible: sessions.count > 1; text: root.icon(0xF0140); color: root.cDim; font { family: root.fontIcon; pixelSize: 16 } anchors.verticalCenter: parent.verticalCenter }
-        }
-        MouseArea {
-            id: sessionMouse
-            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-            onClicked: { root.sessionIndex = (root.sessionIndex + 1) % sessions.count; password.forceActiveFocus() }
-        }
-    }
-
-    // ── Abajo a la derecha: energía ──────────────────────────
+    // ── Abajo a la derecha: usuario, sesión y energía (discreto) ─
     Row {
-        anchors { right: parent.right; bottom: parent.bottom; margins: 36 }
-        spacing: 12
-        Repeater {
-            model: [
-                { glyph: 0xF04B2, tip: "Suspender", act: "suspend",  can: sddm.canSuspend,  col: "accent" },
-                { glyph: 0xF0709, tip: "Reiniciar", act: "reboot",   can: sddm.canReboot,   col: "accent2" },
-                { glyph: 0xF0425, tip: "Apagar",    act: "poweroff", can: sddm.canPowerOff, col: "red" }
-            ]
-            delegate: Rectangle {
-                visible: modelData.can
-                width: 44; height: 44; radius: 22
-                color: btn.containsMouse ? Qt.rgba(root.cFg.r, root.cFg.g, root.cFg.b, 0.14) : Qt.rgba(root.cBg.r, root.cBg.g, root.cBg.b, 0.55)
-                Behavior on color { ColorAnimation { duration: 200 } }
-                scale: btn.pressed ? 0.9 : 1
-                Behavior on scale { NumberAnimation { duration: 120 } }
-                Text {
-                    anchors.centerIn: parent
-                    text: root.icon(modelData.glyph)
-                    color: modelData.col === "red" ? root.cRed : (modelData.col === "accent2" ? root.cAccent2 : root.cAccent)
-                    font { family: root.fontIcon; pixelSize: 20 }
-                }
-                MouseArea {
-                    id: btn
-                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (modelData.act === "suspend") sddm.suspend()
-                        else if (modelData.act === "reboot") sddm.reboot()
-                        else sddm.powerOff()
-                    }
-                }
-            }
-        }
-    }
+        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 60; bottomMargin: 58 }
+        spacing: 26
 
-    // ── Bloq Mayús ───────────────────────────────────────────
-    Text {
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 46 }
-        visible: keyboard.capsLock
-        text: root.icon(0xF0632) + "  Bloq Mayús"
-        color: root.cAccent2
-        font { family: root.fontIcon; pixelSize: 15 }
+        component Link: Text {
+            id: link
+            property alias area: ma
+            signal activated()
+            color: ma.containsMouse ? root.cPop : root.cSoft
+            font { family: root.fontUi; pixelSize: 15 }
+            Behavior on color { ColorAnimation { duration: 150 } }
+            MouseArea { id: ma; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: link.activated() }
+        }
+
+        Link {
+            visible: users.count > 1
+            text: root.icon(0xF0004) + "  " + root.realName
+            font.family: root.fontIcon
+            onActivated: root.userIndex = (root.userIndex + 1) % users.count
+        }
+        Link {
+            text: root.icon(0xF0379) + "  " + root.sessionName
+            font.family: root.fontIcon
+            onActivated: { root.sessionIndex = (root.sessionIndex + 1) % sessions.count; password.forceActiveFocus() }
+        }
+        Link { visible: sddm.canSuspend;  text: root.icon(0xF04B2); font { family: root.fontIcon; pixelSize: 18 } onActivated: sddm.suspend() }
+        Link { visible: sddm.canReboot;   text: root.icon(0xF0709); font { family: root.fontIcon; pixelSize: 18 } onActivated: sddm.reboot() }
+        Link { visible: sddm.canPowerOff; text: root.icon(0xF0425); font { family: root.fontIcon; pixelSize: 18 } onActivated: sddm.powerOff() }
     }
 
     Component.onCompleted: password.forceActiveFocus()

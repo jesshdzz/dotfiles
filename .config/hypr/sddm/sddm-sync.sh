@@ -29,6 +29,7 @@ dim=#$dim
 accent=#$accent
 accent2=#$accent2
 red=#$red
+pop=#${pop:-$accent}
 CONF
 
 if [[ "${1:-}" == preview ]]; then

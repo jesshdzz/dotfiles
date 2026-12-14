@@ -11,6 +11,7 @@ red=eb6f92
 yellow=f6c177
 selection=403d52
 inactive=26233a
+pop=f6c177       # color de contraste: logo, workspace activo y botones activos
 # Colores de terminal: normal 0-7, brillantes 8-15
 c0=26233a c1=eb6f92 c2=31748f c3=f6c177 c4=9ccfd8 c5=c4a7e7 c6=ebbcba c7=e0def4
 c8=6e6a86 c9=eb6f92 c10=31748f c11=f6c177 c12=9ccfd8 c13=c4a7e7 c14=ebbcba c15=e0def4
