@@ -1,0 +1,142 @@
+/* Waybar · cápsulas flotantes
+   Los colores vienen del tema actual (theme.css, generado por theme-set.sh) */
+@import "theme.css";
+
+* {
+  font-family: "CaskaydiaMono Nerd Font", "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+  font-weight: bold;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar { background: transparent; color: @fg; }
+
+tooltip {
+  background: alpha(@bg, 0.97);
+  border: 2px solid @accent;
+  border-radius: 12px;
+}
+tooltip label { color: @fg; padding: 4px; }
+
+/* ── Cápsula base para todos los módulos ─────────────────── */
+#custom-logo, #workspaces, #window, #clock, #custom-weather, #mpris, #custom-cava, #custom-recording,
+#extras, #hardware, #controls, #battery, #power {
+  background: alpha(@bg, 0.88);
+  border-radius: 12px;
+  padding: 0 12px;
+  transition: all 0.25s ease;
+}
+
+#clock:hover, #custom-weather:hover, #mpris:hover, #battery:hover {
+  background: alpha(@surface, 0.95);
+}
+
+/* ── Grupos: una cápsula con varios módulos dentro ───────── */
+#extras, #hardware, #controls { padding: 0 4px; }
+#custom-expand, #tray, #idle_inhibitor, #custom-notifications,
+#cpu, #memory, #temperature,
+#language, #backlight, #pulseaudio, #network, #bluetooth {
+  padding: 0 8px;
+  margin: 4px 0;
+  border-radius: 9px;
+  background: transparent;
+  transition: all 0.2s ease;
+}
+#custom-expand:hover, #idle_inhibitor:hover, #custom-notifications:hover,
+#cpu:hover, #memory:hover, #temperature:hover,
+#language:hover, #backlight:hover, #pulseaudio:hover, #network:hover, #bluetooth:hover {
+  background: alpha(@surface, 0.95);
+}
+#custom-expand { color: @dim; font-size: 15px; }
+#tray { padding: 0 6px; }
+
+/* ── Izquierda ───────────────────────────────────────────── */
+#custom-logo {
+  background: linear-gradient(135deg, @accent, @accent2);
+  color: @bg;
+  font-size: 17px;
+  padding: 0 14px 0 12px;
+}
+
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  color: @dim;
+  padding: 0 5px;
+  margin: 5px 2px;
+  border-radius: 10px;
+  background: transparent;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#workspaces button.active {
+  color: @bg;
+  background: linear-gradient(90deg, @accent, @accent2);
+  padding: 0 14px;
+}
+#workspaces button:hover { color: @fg; background: alpha(@surface, 0.9); box-shadow: none; text-shadow: none; }
+#workspaces button.active:hover { color: @bg; background: linear-gradient(90deg, @accent2, @accent); }
+#workspaces button.urgent { color: @red; }
+
+#window { color: @fg; font-weight: normal; }
+window#waybar.empty #window { background: transparent; box-shadow: none; }
+
+/* ── Centro ──────────────────────────────────────────────── */
+#clock          { color: @accent; }
+#custom-weather { color: @yellow; }
+#mpris          { color: @green; }
+#mpris.paused   { color: @dim; }
+
+/* ── Derecha: cada dato con su color ─────────────────────── */
+#idle_inhibitor       { color: @dim; }
+#idle_inhibitor.activated { color: @yellow; }
+#custom-notifications { color: @fg; }
+#custom-notifications.notification { color: @accent; }
+#custom-notifications.dnd-notification, #custom-notifications.dnd-none { color: @red; }
+#language    { color: @accent2; }
+#cpu         { color: @accent; }
+#memory      { color: @magenta; }
+#temperature { color: @cyan; }
+#temperature.critical { color: @red; }
+#backlight   { color: @yellow; }
+#pulseaudio  { color: @accent2; }
+#pulseaudio.muted { color: @dim; }
+#network     { color: @cyan; }
+#network.disconnected { color: @dim; }
+#bluetooth   { color: @accent; }
+#bluetooth.off, #bluetooth.disabled { color: @dim; }
+#battery     { color: @green; }
+#battery.charging, #battery.plugged { color: @green; }
+#battery.warning:not(.charging) { color: @yellow; }
+#battery.critical:not(.charging) {
+  color: @bg;
+  background: @red;
+  animation: blink 1s ease-in-out infinite alternate;
+}
+@keyframes blink { to { background: alpha(@red, 0.4); } }
+
+/* ── Botón de apagado con cajón desplegable ──────────────── */
+#power { padding: 0 4px; background: alpha(@bg, 0.88); }
+#custom-power, #custom-lock, #custom-reboot, #custom-shutdown {
+  padding: 0 10px;
+  font-size: 14px;
+}
+#custom-power    { color: @red; }
+#custom-lock     { color: @accent; }
+#custom-reboot   { color: @yellow; }
+#custom-shutdown { color: @red; }
+#custom-lock:hover, #custom-reboot:hover, #custom-shutdown:hover, #custom-power:hover {
+  background: alpha(@surface, 0.95);
+  border-radius: 10px;
+}
+
+/* ── Visualizador de audio ──────────────────────────────── */
+#custom-cava { color: @accent2; font-size: 12px; letter-spacing: 1px; }
+
+/* ── Indicador de grabación ─────────────────────────────── */
+#custom-recording {
+  color: @bg;
+  background: @red;
+  animation: rec 1.2s ease-in-out infinite alternate;
+}
+@keyframes rec { to { background: alpha(@red, 0.55); } }

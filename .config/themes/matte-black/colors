@@ -1,0 +1,20 @@
+# Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
+name="Matte Black"
+mode=dark          # dark | light
+bg=121212
+surface=1e1e1e
+fg=bebebe
+dim=6b6b6b
+accent=e68e0d
+accent2=8a8a8d
+red=d35f5f
+yellow=ffc107
+selection=333333
+inactive=333333
+# Colores de terminal: normal 0-7, brillantes 8-15
+c0=333333 c1=d35f5f c2=7fa36b c3=e68e0d c4=7f9cbf c5=a07fbf c6=7fb3b3 c7=bebebe
+c8=6b6b6b c9=e07a7a c10=9ac286 c11=ffc107 c12=9ab3d6 c13=bb9ad6 c14=9acaca c15=eaeaea
+# Apps externas
+nvim_theme="vesper"
+vscode_theme="Vesper"
+vscode_ext="raunofreiberg.vesper"

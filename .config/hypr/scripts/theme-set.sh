@@ -1,0 +1,273 @@
+#!/usr/bin/env bash
+# Aplica un tema: theme-set.sh <tema>
+# Los temas viven en ~/.config/themes/<tema>/ (archivo «colors» + carpeta «backgrounds»).
+set -euo pipefail
+
+THEMES="$HOME/.config/themes"
+theme="${1:-}"
+if [[ -z "$theme" || ! -f "$THEMES/$theme/colors" ]]; then
+  echo "Uso: theme-set.sh <tema>   Temas: $(ls "$THEMES" | grep -v '^current' | tr '\n' ' ')" >&2
+  exit 1
+fi
+
+# shellcheck disable=SC1090
+source "$THEMES/$theme/colors"
+ln -sfn "$THEMES/$theme" "$THEMES/current"
+
+# Colores en formato rgb para los CSS con transparencia
+rgb() { printf '%d, %d, %d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
+
+############################
+# Hyprland (bordes)
+############################
+hypr="$HOME/.config/hypr/hyprland.lua"
+block=$(cat <<EOF
+-- THEME-START (generado por theme-set.sh, no editar a mano)
+local c = { bg = "$bg", fg = "$fg", accent = "$accent", accent2 = "$accent2", inactive = "$inactive" }
+-- THEME-END
+EOF
+)
+awk -v block="$block" '
+  /^-- THEME-START/ { print block; skip=1; next }
+  /^-- THEME-END/   { skip=0; next }
+  !skip
+' "$hypr" > "$hypr.tmp" && mv "$hypr.tmp" "$hypr"
+
+############################
+# Waybar
+############################
+cat > "$HOME/.config/waybar/theme.css" <<EOF
+@define-color bg      #$bg;
+@define-color surface #$surface;
+@define-color fg      #$fg;
+@define-color dim     #$dim;
+@define-color accent  #$accent;
+@define-color accent2 #$accent2;
+@define-color blue    #$c4;
+@define-color red     #$red;
+@define-color yellow  #$yellow;
+@define-color green   #$c2;
+@define-color cyan    #$c6;
+@define-color magenta #$c5;
+EOF
+
+############################
+# Alacritty
+############################
+cat > "$HOME/.config/alacritty/theme.toml" <<EOF
+# $name (generado por theme-set.sh)
+[colors.primary]
+background = "#$bg"
+foreground = "#$fg"
+
+[colors.cursor]
+text = "#$bg"
+cursor = "#$fg"
+
+[colors.selection]
+text = "#$fg"
+background = "#$selection"
+
+[colors.normal]
+black = "#$c0"
+red = "#$c1"
+green = "#$c2"
+yellow = "#$c3"
+blue = "#$c4"
+magenta = "#$c5"
+cyan = "#$c6"
+white = "#$c7"
+
+[colors.bright]
+black = "#$c8"
+red = "#$c9"
+green = "#$c10"
+yellow = "#$c11"
+blue = "#$c12"
+magenta = "#$c13"
+cyan = "#$c14"
+white = "#$c15"
+EOF
+
+############################
+# SwayNC (centro de notificaciones)
+############################
+mkdir -p "$HOME/.config/swaync"
+cat > "$HOME/.config/swaync/theme.css" <<CSS
+/* $name (generado por theme-set.sh) */
+:root {
+  --cc-bg: rgba($(rgb "$bg"), 0.88);
+  --noti-border-color: rgba($(rgb "$accent"), 0.3);
+  --noti-bg: $(rgb "$surface");
+  --noti-bg-alpha: 0.95;
+  --noti-bg-darker: #$bg;
+  --noti-bg-hover: #$selection;
+  --noti-bg-focus: rgba($(rgb "$selection"), 0.7);
+  --noti-close-bg: #$inactive;
+  --noti-close-bg-hover: #$red;
+  --text-color: #$fg;
+  --text-color-disabled: #$dim;
+  --bg-selected: #$accent;
+  --border-radius: 14px;
+}
+@define-color cc-bg rgba($(rgb "$bg"), 0.88);
+@define-color noti-border-color rgba($(rgb "$accent"), 0.3);
+@define-color noti-bg rgba($(rgb "$surface"), 0.95);
+@define-color noti-bg-opaque #$surface;
+@define-color noti-bg-darker #$bg;
+@define-color noti-bg-hover #$selection;
+@define-color noti-bg-hover-opaque #$selection;
+@define-color noti-bg-focus rgba($(rgb "$selection"), 0.7);
+@define-color noti-close-bg #$inactive;
+@define-color noti-close-bg-hover #$red;
+@define-color text-color #$fg;
+@define-color text-color-disabled #$dim;
+@define-color bg-selected #$accent;
+@define-color accent2 #$accent2;
+@define-color urgent #$red;
+CSS
+
+############################
+# fuzzel
+############################
+icon_theme=Adwaita
+cat > "$HOME/.config/fuzzel/fuzzel.ini" <<EOF
+# Lanzador · $name (generado por theme-set.sh)
+[main]
+font=CaskaydiaMono Nerd Font:size=13
+prompt="󰍉  "
+icon-theme=$icon_theme
+terminal=alacritty -e
+layer=overlay
+width=45
+lines=10
+horizontal-pad=20
+vertical-pad=16
+inner-pad=10
+line-height=22
+fields=name,generic,keywords,categories,exec
+show-actions=no
+
+[colors]
+background=${bg}f2
+text=${fg}cc
+prompt=${accent}ff
+input=${fg}ff
+match=${accent2}ff
+selection=${selection}ff
+selection-text=${fg}ff
+selection-match=${accent2}ff
+border=${accent}ff
+placeholder=${dim}ff
+
+[border]
+width=2
+radius=16
+selection-radius=10
+EOF
+
+############################
+# SwayOSD
+############################
+cat > "$HOME/.config/swayosd/style.css" <<EOF
+/* SwayOSD · $name (generado por theme-set.sh) */
+window#osd {
+  border-radius: 18px;
+  border: 2px solid #$accent;
+  background: rgba($(rgb "$bg"), 0.95);
+  padding: 12px 18px;
+}
+#container { margin: 4px; }
+image, label { color: #$fg; }
+progressbar:disabled, image:disabled { opacity: 0.5; }
+progressbar { min-height: 8px; border-radius: 8px; }
+progressbar trough { background: #$inactive; border-radius: 8px; min-height: 8px; }
+progressbar progress { background: linear-gradient(90deg, #$accent, #$accent2); border-radius: 8px; min-height: 8px; }
+EOF
+
+############################
+# btop
+############################
+mkdir -p "$HOME/.config/btop/themes"
+cat > "$HOME/.config/btop/themes/current.theme" <<EOF
+# $name (generado por theme-set.sh)
+theme[main_bg]="#$bg"
+theme[main_fg]="#$fg"
+theme[title]="#$fg"
+theme[hi_fg]="#$accent"
+theme[selected_bg]="#$selection"
+theme[selected_fg]="#$fg"
+theme[inactive_fg]="#$dim"
+theme[graph_text]="#$fg"
+theme[meter_bg]="#$inactive"
+theme[proc_misc]="#$accent2"
+theme[cpu_box]="#$inactive"
+theme[mem_box]="#$inactive"
+theme[net_box]="#$inactive"
+theme[proc_box]="#$inactive"
+theme[div_line]="#$inactive"
+theme[temp_start]="#$c2"
+theme[temp_mid]="#$c3"
+theme[temp_end]="#$c1"
+theme[cpu_start]="#$c2"
+theme[cpu_mid]="#$c3"
+theme[cpu_end]="#$c1"
+theme[free_start]="#$c2"
+theme[free_mid]="#$c6"
+theme[free_end]="#$c4"
+theme[cached_start]="#$c4"
+theme[cached_mid]="#$c6"
+theme[cached_end]="#$c5"
+theme[available_start]="#$c3"
+theme[available_mid]="#$c2"
+theme[available_end]="#$c6"
+theme[used_start]="#$c5"
+theme[used_mid]="#$c1"
+theme[used_end]="#$c9"
+theme[download_start]="#$c4"
+theme[download_mid]="#$c6"
+theme[download_end]="#$accent"
+theme[upload_start]="#$c5"
+theme[upload_mid]="#$accent2"
+theme[upload_end]="#$c1"
+theme[process_start]="#$c2"
+theme[process_mid]="#$c3"
+theme[process_end]="#$c1"
+EOF
+btopconf="$HOME/.config/btop/btop.conf"
+[[ -f "$btopconf" ]] && sed -i 's|^color_theme = .*|color_theme = "current"|' "$btopconf"
+
+############################
+# GTK (modo claro/oscuro)
+############################
+if [[ "$mode" == light ]]; then
+  gsettings set org.gnome.desktop.interface color-scheme 'prefer-light'
+  gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
+else
+  gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+  gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
+fi
+
+############################
+# Fondo + hyprlock
+############################
+"$HOME/.config/hypr/scripts/theme-bg.sh" first
+
+############################
+# Apps externas (Neovim, VS Code, navegadores, Starship, cava, iconos)
+############################
+"$HOME/.config/hypr/scripts/theme-apps.sh"
+
+############################
+# Recargar todo
+############################
+hyprctl reload >/dev/null 2>&1 || true
+pkill -SIGUSR2 -x waybar || true
+swaync-client -rs >/dev/null 2>&1 || true
+if pgrep -x swayosd-server >/dev/null; then
+  pkill -x swayosd-server || true
+  setsid -f swayosd-server >/dev/null 2>&1
+fi
+touch "$HOME/.config/alacritty/alacritty.toml"   # Alacritty recarga los colores al instante
+
+notify-send -t 2500 "Tema aplicado" "$name"

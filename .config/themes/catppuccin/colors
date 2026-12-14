@@ -1,0 +1,20 @@
+# Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
+name="Catppuccin"
+mode=dark          # dark | light
+bg=1e1e2e
+surface=313244
+fg=cdd6f4
+dim=6c7086
+accent=89b4fa
+accent2=cba6f7
+red=f38ba8
+yellow=f9e2af
+selection=45475a
+inactive=45475a
+# Colores de terminal: normal 0-7, brillantes 8-15
+c0=45475a c1=f38ba8 c2=a6e3a1 c3=f9e2af c4=89b4fa c5=f5c2e7 c6=94e2d5 c7=bac2de
+c8=585b70 c9=f38ba8 c10=a6e3a1 c11=f9e2af c12=89b4fa c13=f5c2e7 c14=94e2d5 c15=a6adc8
+# Apps externas
+nvim_theme="catppuccin"
+vscode_theme="Catppuccin Mocha"
+vscode_ext="Catppuccin.catppuccin-vsc"

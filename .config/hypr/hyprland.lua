@@ -1,0 +1,351 @@
+-- ╭──────────────────────────────────────────────────────────╮
+-- │  Hyprland 0.57+ (config en Lua) · estilo Omarchy          │
+-- │  Tema: Tokyo Night                                        │
+-- │  Wiki: https://wiki.hypr.land/configuring/                │
+-- ╰──────────────────────────────────────────────────────────╯
+
+------------------
+---- PROGRAMAS ----
+------------------
+local terminal    = "alacritty"
+local browser     = "brave-origin"
+local fileManager = "nautilus"
+local editor      = "code"
+local menu        = "fuzzel"
+local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
+
+-- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
+-- THEME-START (generado por theme-set.sh, no editar a mano)
+local c = { bg = "1a1b26", fg = "c0caf5", accent = "7aa2f7", accent2 = "bb9af7", inactive = "414868" }
+-- THEME-END
+
+------------------
+---- MONITORES ----
+------------------
+-- Pantalla del portátil
+hl.monitor({ output = "eDP-1",    mode = "1920x1080@144", position = "0x0",    scale = 1 })
+-- Monitor externo por HDMI (a la derecha del portátil)
+hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@144", position = "auto-right", scale = 1 })
+-- Cualquier otro monitor
+hl.monitor({ output = "",         mode = "preferred",     position = "auto",   scale = 1 })
+
+-------------------------------
+---- VARIABLES DE ENTORNO ----
+-------------------------------
+hl.env("XCURSOR_THEME", "capitaine-cursors")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+
+-------------------
+---- AUTOINICIO ----
+-------------------
+hl.on("hyprland.start", function()
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("swaync")
+    hl.exec_cmd("swayosd-server")
+    hl.exec_cmd("hypridle")
+    hl.exec_cmd(scripts .. "/theme-bg.sh restore")
+    hl.exec_cmd("nm-applet --indicator")
+    hl.exec_cmd("wl-paste --watch cliphist store")
+    hl.exec_cmd(scripts .. "/battery-notify.sh")
+end)
+
+---------------------
+---- APARIENCIA ----
+---------------------
+hl.config({
+    general = {
+        gaps_in     = 6,
+        gaps_out    = 12,
+        border_size = 2,
+        col = {
+            active_border   = { colors = { "rgba(" .. c.accent .. "ee)", "rgba(" .. c.accent2 .. "ee)" }, angle = 45 },
+            inactive_border = "rgba(" .. c.inactive .. "aa)",
+        },
+        resize_on_border = true,
+        allow_tearing    = false,
+        layout           = "dwindle",
+    },
+
+    decoration = {
+        rounding       = 12,
+        rounding_power = 2.5, -- curva más suave (tipo "squircle")
+
+        active_opacity   = 1.0,
+        inactive_opacity = 0.95,
+
+        shadow = {
+            enabled      = true,
+            range        = 18,
+            render_power = 3,
+            offset       = "0 4",
+            color        = 0x66000000,
+        },
+
+        blur = {
+            enabled  = true,
+            size     = 3,
+            passes   = 2,
+            vibrancy = 0.1696,
+        },
+    },
+
+    animations = {
+        enabled = true,
+    },
+
+    dwindle = {
+        preserve_split = true,
+    },
+
+    master = {
+        new_status = "master",
+    },
+
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+        disable_splash_rendering = true,
+        focus_on_activate       = true,
+    },
+
+    binds = {
+        workspace_back_and_forth = true,
+    },
+
+    cursor = {
+        hide_on_key_press = true,
+    },
+
+    layers = {
+        allow_new_top_layers_over_existing_fullscreen = true,
+    },
+})
+
+-- Animaciones (rápidas y sobrias)
+hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1},  {0.32, 1} } })
+hl.curve("linear",       { type = "bezier", points = { {0, 0},     {1, 1} } })
+hl.curve("almostLinear", { type = "bezier", points = { {0.5, 0.5}, {0.75, 1} } })
+hl.curve("quick",        { type = "bezier", points = { {0.15, 0},  {0.1, 1} } })
+hl.curve("overshot",     { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.08} } }) -- pequeño rebote
+hl.curve("smoothOut",    { type = "bezier", points = { {0.36, 0},  {0.66, -0.56} } })
+
+hl.animation({ leaf = "global",        enabled = true, speed = 10,   bezier = "default" })
+hl.animation({ leaf = "border",        enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+hl.animation({ leaf = "windows",       enabled = true, speed = 4.79, bezier = "easeOutQuint" })
+hl.animation({ leaf = "windowsIn",     enabled = true, speed = 4.1,  bezier = "overshot",     style = "popin 80%" })
+hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.49, bezier = "linear",       style = "popin 87%" })
+hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.73, bezier = "almostLinear" })
+hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.46, bezier = "almostLinear" })
+hl.animation({ leaf = "fade",          enabled = true, speed = 3.03, bezier = "quick" })
+hl.animation({ leaf = "layers",        enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,    bezier = "overshot",     style = "popin 90%" })
+hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5,  bezier = "linear",       style = "fade" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 3.5,  bezier = "easeOutQuint", style = "slidefade 15%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidevert" })
+
+-----------------
+---- ENTRADA ----
+-----------------
+hl.config({
+    input = {
+        kb_layout  = "us,latam",            -- Inglés (EE. UU.) + Español latinoamericano
+        kb_options = "grp:alt_shift_toggle", -- Alt+Shift alterna distribuciones
+        numlock_by_default = true,
+
+        follow_mouse = 1,
+        sensitivity  = 0,
+        repeat_rate  = 40,
+        repeat_delay = 300,
+
+        touchpad = {
+            natural_scroll       = true,
+            tap_to_click         = true,
+            disable_while_typing = true,
+        },
+    },
+})
+
+-- Deslizar 3 dedos en horizontal para cambiar de workspace
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
+-----------------
+---- ATAJOS ----
+-----------------
+local mod = "SUPER"
+local function bind(keys, dsp, opts) hl.bind(keys, dsp, opts) end
+local function run(cmd) return hl.dsp.exec_cmd(cmd) end
+
+-- Aplicaciones
+bind(mod .. " + RETURN",         run(terminal))
+bind(mod .. " + SPACE",          run(menu))
+bind(mod .. " + B",              run(browser))
+bind(mod .. " + E",              run(fileManager))
+bind(mod .. " + SHIFT + E",      run(editor))
+
+-- Apps (SUPER + SHIFT + letra). Si ya están abiertas, se enfocan en lugar de abrir otra.
+local function app(key, class, cmd) bind(mod .. " + SHIFT + " .. key, run(scripts .. "/launch-or-focus.sh '" .. class .. "' " .. cmd)) end
+app("M", "^spotify$",         "spotify-launcher")              -- Música
+app("C", "^google-chrome$",   "google-chrome-stable")          -- Chrome
+app("F", "^firefox$",         "firefox")                       -- Firefox
+app("O", "onlyoffice",        "onlyoffice-desktopeditors")     -- Office
+bind(mod .. " + SHIFT + B",      run(browser .. " --incognito"))                   -- Brave privado
+bind(mod .. " + SHIFT + N",      run(terminal .. " -e nvim"))                     -- Neovim
+bind(mod .. " + SHIFT + T",      run(scripts .. "/tui-toggle.sh monitor btop"))   -- Monitor del sistema
+
+-- Web apps: ventana propia sin pestañas, con tus sesiones de Brave
+local function web(key, url) bind(mod .. " + SHIFT + " .. key, run(scripts .. "/webapp.sh " .. url)) end
+web("W", "https://web.whatsapp.com")         -- WhatsApp
+web("Y", "https://youtube.com")              -- YouTube
+web("A", "https://claude.ai")                -- Claude
+web("G", "https://github.com")               -- GitHub
+web("D", "https://drive.google.com")         -- Google Drive
+web("L", "https://classroom.google.com")     -- Classroom
+
+-- Sistema
+bind(mod .. " + ESCAPE",         run(scripts .. "/power-menu.sh"))
+bind(mod .. " + CTRL + L",       run("loginctl lock-session"))
+bind(mod .. " + ALT + L",        run("loginctl lock-session"))
+bind(mod .. " + SHIFT + SPACE",  run("pkill -SIGUSR1 waybar"))          -- mostrar/ocultar barra
+bind(mod .. " + CTRL + V",       run(scripts .. "/clipboard.sh"))       -- historial del portapapeles
+bind(mod .. " + SHIFT + R",      hl.dsp.reload_config())
+bind(mod .. " + K",              run(scripts .. "/keybinds.sh"))        -- ver atajos
+bind(mod .. " + N",              run("swaync-client -t -sw"))              -- centro de notificaciones
+bind(mod .. " + CTRL + N",       run("swaync-client -d -sw"))              -- no molestar
+bind(mod .. " + CTRL + SHIFT + SPACE", run(scripts .. "/theme-menu.sh")) -- selector de temas
+bind(mod .. " + CTRL + SPACE",   run(scripts .. "/theme-bg.sh next"))   -- siguiente fondo
+
+-- Ventanas
+bind(mod .. " + W",              hl.dsp.window.close())
+bind(mod .. " + F",              hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+bind(mod .. " + M",              hl.dsp.window.fullscreen({ mode = "maximized",  action = "toggle" }))
+bind(mod .. " + T",              hl.dsp.window.float({ action = "toggle" }))
+bind(mod .. " + P",              hl.dsp.window.pseudo())
+bind(mod .. " + J",              hl.dsp.layout("togglesplit"))
+bind(mod .. " + G",              hl.dsp.group.toggle())
+bind(mod .. " + ALT + TAB",      hl.dsp.group.next())
+
+-- Mover el foco
+bind(mod .. " + LEFT",           hl.dsp.focus({ direction = "left" }))
+bind(mod .. " + RIGHT",          hl.dsp.focus({ direction = "right" }))
+bind(mod .. " + UP",             hl.dsp.focus({ direction = "up" }))
+bind(mod .. " + DOWN",           hl.dsp.focus({ direction = "down" }))
+
+-- Intercambiar ventanas
+bind(mod .. " + SHIFT + LEFT",   hl.dsp.window.swap({ direction = "left" }))
+bind(mod .. " + SHIFT + RIGHT",  hl.dsp.window.swap({ direction = "right" }))
+bind(mod .. " + SHIFT + UP",     hl.dsp.window.swap({ direction = "up" }))
+bind(mod .. " + SHIFT + DOWN",   hl.dsp.window.swap({ direction = "down" }))
+
+-- Redimensionar
+bind(mod .. " + MINUS",          hl.dsp.window.resize({ x = -100, y = 0,    relative = true }), { repeating = true })
+bind(mod .. " + EQUAL",          hl.dsp.window.resize({ x = 100,  y = 0,    relative = true }), { repeating = true })
+bind(mod .. " + SHIFT + MINUS",  hl.dsp.window.resize({ x = 0,    y = -100, relative = true }), { repeating = true })
+bind(mod .. " + SHIFT + EQUAL",  hl.dsp.window.resize({ x = 0,    y = 100,  relative = true }), { repeating = true })
+
+-- Workspaces 1-10 (SUPER + 1..0) y mover ventana (SUPER + SHIFT + 1..0)
+for i = 1, 10 do
+    local key = i % 10
+    bind(mod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
+    bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+end
+bind(mod .. " + TAB",            hl.dsp.focus({ workspace = "e+1" }))
+bind(mod .. " + SHIFT + TAB",    hl.dsp.focus({ workspace = "e-1" }))
+bind(mod .. " + mouse_down",     hl.dsp.focus({ workspace = "e+1" }))
+bind(mod .. " + mouse_up",       hl.dsp.focus({ workspace = "e-1" }))
+
+-- Scratchpad
+bind(mod .. " + S",              hl.dsp.workspace.toggle_special("scratchpad"))
+bind(mod .. " + SHIFT + S",      hl.dsp.window.move({ workspace = "special:scratchpad" }))
+
+-- Mover/redimensionar con el ratón
+bind(mod .. " + mouse:272",      hl.dsp.window.drag(),   { mouse = true })
+bind(mod .. " + mouse:273",      hl.dsp.window.resize(), { mouse = true })
+
+-- Capturas de pantalla
+bind("PRINT",                    run(scripts .. "/screenshot.sh region"))
+bind("SHIFT + PRINT",            run(scripts .. "/screenshot.sh window"))
+bind("CTRL + PRINT",             run(scripts .. "/screenshot.sh output"))
+bind(mod .. " + PRINT",          run("hyprpicker -a"))                  -- selector de color
+
+-- Grabación de pantalla (el mismo atajo la detiene)
+bind("ALT + PRINT",              run(scripts .. "/screenrecord.sh region"))
+bind("ALT + SHIFT + PRINT",      run(scripts .. "/screenrecord.sh output"))
+
+-- Volumen y brillo (con indicador en pantalla de SwayOSD)
+bind("XF86AudioRaiseVolume",  run("swayosd-client --output-volume raise"),       { locked = true, repeating = true })
+bind("XF86AudioLowerVolume",  run("swayosd-client --output-volume lower"),       { locked = true, repeating = true })
+bind("XF86AudioMute",         run("swayosd-client --output-volume mute-toggle"), { locked = true })
+bind("XF86AudioMicMute",      run("swayosd-client --input-volume mute-toggle"),  { locked = true })
+bind("XF86MonBrightnessUp",   run("swayosd-client --brightness raise"),          { locked = true, repeating = true })
+bind("XF86MonBrightnessDown", run("swayosd-client --brightness lower"),          { locked = true, repeating = true })
+
+-- Multimedia
+bind("XF86AudioNext",  run("playerctl next"),       { locked = true })
+bind("XF86AudioPrev",  run("playerctl previous"),   { locked = true })
+bind("XF86AudioPlay",  run("playerctl play-pause"), { locked = true })
+bind("XF86AudioPause", run("playerctl play-pause"), { locked = true })
+
+-----------------------------
+---- REGLAS DE VENTANAS ----
+-----------------------------
+hl.window_rule({
+    name  = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name  = "fix-xwayland-drags",
+    match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
+    no_focus = true,
+})
+
+-- Diálogos y utilidades que se ven mejor flotando
+hl.window_rule({
+    name  = "float-utilities",
+    match = { class = "^(org.pulseaudio.pavucontrol|pavucontrol|blueman-manager|nm-connection-editor|org.gnome.Calculator|xdg-desktop-portal-gtk|hyprland-share-picker)$" },
+    float = true,
+    size  = "900 600",
+})
+
+-- Apps de terminal que se abren desde la barra (tui-toggle.sh): flotantes y centradas
+hl.window_rule({
+    name  = "float-tui",
+    match = { class = "^tui-.*$" },
+    float = true,
+    size  = "1000 640",
+})
+
+-- El vídeo en pantalla completa no debe apagar la pantalla
+hl.window_rule({
+    name  = "idle-inhibit-fullscreen",
+    match = { class = ".*" },
+    idle_inhibit = "fullscreen",
+})
+
+-- ── Capas: barra, menús y notificaciones ──────────────────────────────
+-- Estilos posibles: "slide top|bottom|left|right", "popin 80%", "fade"
+local function layer(name, ns, anim, extra)
+    local spec = { name = name, match = { namespace = ns }, blur = true, ignore_alpha = 0.2, animation = anim }
+    for k, v in pairs(extra or {}) do spec[k] = v end
+    hl.layer_rule(spec)
+end
+layer("waybar",        "^waybar$",        "slide top",   { ignore_alpha = 0.6 })  -- desenfoque solo dentro de las cápsulas
+layer("launcher",      "^launcher$",      "popin 85%",   { dim_around = true })  -- SUPER + SPACE
+layer("power-menu",    "^power-menu$",    "slide top",   { dim_around = true })  -- SUPER + ESC
+layer("theme-menu",    "^theme-menu$",    "slide left",  { dim_around = true })  -- SUPER + CTRL + SHIFT + SPACE
+layer("clipboard",     "^clipboard$",     "popin 90%",   { dim_around = true })  -- SUPER + CTRL + V
+layer("keybinds",      "^keybinds$",      "fade",        { dim_around = true })  -- SUPER + K
+layer("swaync-cc",     "^swaync-control-center$",     "slide right", { ignore_alpha = 0.6 })  -- SUPER + N
+layer("swaync-popups", "^swaync-notification-window$", "slide right", { ignore_alpha = 0.6 })
+layer("swayosd",       "^swayosd$",       "popin 90%")

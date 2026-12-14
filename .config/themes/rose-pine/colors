@@ -1,0 +1,20 @@
+# Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
+name="Rosé Pine"
+mode=dark          # dark | light
+bg=191724
+surface=1f1d2e
+fg=e0def4
+dim=6e6a86
+accent=c4a7e7
+accent2=ebbcba
+red=eb6f92
+yellow=f6c177
+selection=403d52
+inactive=26233a
+# Colores de terminal: normal 0-7, brillantes 8-15
+c0=26233a c1=eb6f92 c2=31748f c3=f6c177 c4=9ccfd8 c5=c4a7e7 c6=ebbcba c7=e0def4
+c8=6e6a86 c9=eb6f92 c10=31748f c11=f6c177 c12=9ccfd8 c13=c4a7e7 c14=ebbcba c15=e0def4
+# Apps externas
+nvim_theme="rosepine"
+vscode_theme="Rosé Pine"
+vscode_ext="mvllow.rose-pine"

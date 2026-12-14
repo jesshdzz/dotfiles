@@ -1,0 +1,88 @@
+/* SwayNC · estilo base + colores del tema actual (theme.css, generado por theme-set.sh) */
+@import url("file:///etc/xdg/swaync/style.css");
+@import url("theme.css");
+
+* { font-family: "Adwaita Sans", "CaskaydiaMono Nerd Font", sans-serif; }
+
+/* ── Panel ─────────────────────────────────────────────── */
+.control-center {
+  border: 2px solid alpha(@bg-selected, 0.55);
+  border-radius: 18px;
+  padding: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Título ────────────────────────────────────────────── */
+.widget-title { margin: 10px 14px 4px; font-size: 1.35rem; font-weight: 800; }
+.widget-title > button {
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: alpha(@noti-bg-hover, 0.8);
+}
+.widget-title > button:hover { background: @bg-selected; color: @noti-bg-darker; }
+
+/* ── Botones rápidos ───────────────────────────────────── */
+.widget-buttons-grid { padding: 8px 10px; }
+.widget-buttons-grid flowboxchild > button {
+  font-family: "CaskaydiaMono Nerd Font";
+  font-size: 20px;
+  min-height: 52px;
+  border-radius: 14px;
+  background: alpha(@noti-bg-hover, 0.85);
+  color: @text-color;
+  border: none;
+  transition: all 0.2s ease;
+}
+.widget-buttons-grid flowboxchild > button:hover { background: @noti-bg-focus; }
+.widget-buttons-grid flowboxchild > button.toggle:checked,
+.widget-buttons-grid flowboxchild > button.active,
+.widget-buttons-grid flowboxchild > button:checked,
+.widget-buttons-grid flowboxchild.active > button,
+.widget-buttons-grid button.active,
+.widget-buttons-grid togglebutton:checked,
+.widget-buttons-grid flowboxchild > togglebutton:checked {
+  background: linear-gradient(135deg, @bg-selected, @accent2);
+  color: @noti-bg-darker;
+}
+
+/* ── Volumen y brillo ──────────────────────────────────── */
+.widget-volume, .widget-backlight { margin: 2px 14px; padding: 4px 6px; }
+.widget-volume label, .widget-backlight label { font-family: "CaskaydiaMono Nerd Font"; font-size: 18px; color: @bg-selected; }
+scale trough { min-height: 8px; border-radius: 8px; background: alpha(@noti-close-bg, 0.9); }
+scale highlight { border-radius: 8px; background: linear-gradient(90deg, @bg-selected, @accent2); }
+scale slider { min-width: 16px; min-height: 16px; border-radius: 50%; background: @text-color; box-shadow: none; }
+
+/* ── Música ────────────────────────────────────────────── */
+.widget-mpris { margin: 6px 10px; }
+
+/* ── No molestar ───────────────────────────────────────── */
+.widget-dnd { margin: 6px 14px; font-weight: 600; }
+.widget-dnd > switch:checked { background: @bg-selected; }
+
+/* ── Notificaciones ────────────────────────────────────── */
+.notification-row .notification-background .notification {
+  border-radius: 14px;
+  border: 1px solid alpha(@bg-selected, 0.25);
+}
+.notification-row .notification-background .notification.critical {
+  border: 2px solid @urgent;
+}
+.floating-notifications .notification-row .notification-background .notification {
+  box-shadow: none;
+  border: 2px solid alpha(@bg-selected, 0.7);
+}
+
+/* Sin el rectángulo de foco/hover del estilo base: se resalta solo la tarjeta */
+.notification-row, .notification-row:focus, .notification-row:hover,
+.notification-group, .notification-group:focus, .notification-group:hover {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.notification-row:focus .notification-background .notification,
+.notification-row:hover .notification-background .notification {
+  border-color: alpha(@bg-selected, 0.8);
+}
+.control-center-list-placeholder { opacity: 0.6; }

@@ -1,0 +1,20 @@
+# Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
+name="Nord"
+mode=dark          # dark | light
+bg=2e3440
+surface=3b4252
+fg=d8dee9
+dim=4c566a
+accent=88c0d0
+accent2=81a1c1
+red=bf616a
+yellow=ebcb8b
+selection=434c5e
+inactive=4c566a
+# Colores de terminal: normal 0-7, brillantes 8-15
+c0=3b4252 c1=bf616a c2=a3be8c c3=ebcb8b c4=81a1c1 c5=b48ead c6=88c0d0 c7=e5e9f0
+c8=4c566a c9=bf616a c10=a3be8c c11=ebcb8b c12=81a1c1 c13=b48ead c14=8fbcbb c15=eceff4
+# Apps externas
+nvim_theme="nord"
+vscode_theme="Nord"
+vscode_ext="arcticicestudio.nord-visual-studio-code"

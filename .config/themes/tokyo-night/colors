@@ -1,0 +1,20 @@
+# Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
+name="Tokyo Night"
+mode=dark          # dark | light
+bg=1a1b26
+surface=24283b
+fg=c0caf5
+dim=565f89
+accent=7aa2f7
+accent2=bb9af7
+red=f7768e
+yellow=e0af68
+selection=283457
+inactive=414868
+# Colores de terminal: normal 0-7, brillantes 8-15
+c0=15161e c1=f7768e c2=9ece6a c3=e0af68 c4=7aa2f7 c5=bb9af7 c6=7dcfff c7=a9b1d6
+c8=414868 c9=f7768e c10=9ece6a c11=e0af68 c12=7aa2f7 c13=bb9af7 c14=7dcfff c15=c0caf5
+# Apps externas
+nvim_theme="tokyonight"
+vscode_theme="Tokyo Night"
+vscode_ext="enkia.tokyo-night"
