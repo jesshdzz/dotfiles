@@ -190,7 +190,7 @@ image, label { color: #$fg; }
 progressbar:disabled, image:disabled { opacity: 0.5; }
 progressbar { min-height: 8px; border-radius: 8px; }
 progressbar trough { background: #$inactive; border-radius: 8px; min-height: 8px; }
-progressbar progress { background: #$accent; border-radius: 8px; min-height: 8px; }
+progressbar progress { background: #$pop; border-radius: 8px; min-height: 8px; }
 EOF
 
 ############################

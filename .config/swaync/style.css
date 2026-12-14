@@ -52,7 +52,7 @@
 .widget-volume, .widget-backlight { margin: 2px 14px; padding: 4px 6px; }
 .widget-volume label, .widget-backlight label { font-family: "CaskaydiaMono Nerd Font"; font-size: 18px; color: @bg-selected; }
 scale trough { min-height: 8px; border-radius: 8px; background: alpha(@noti-close-bg, 0.9); }
-scale highlight { border-radius: 8px; background: @bg-selected; }
+scale highlight { border-radius: 8px; background: @pop; }
 scale slider { min-width: 16px; min-height: 16px; border-radius: 50%; background: @text-color; box-shadow: none; }
 
 /* ── Música ────────────────────────────────────────────── */
