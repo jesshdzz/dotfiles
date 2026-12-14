@@ -13,7 +13,6 @@ bash-completion
 bash-language-server
 bind
 bitwarden
-blueman
 bluetui
 bluez
 bluez-hid2hci
@@ -155,7 +154,6 @@ os-prober
 pacman-contrib
 papirus-icon-theme
 paru
-pavucontrol
 perl
 pipewire-alsa
 pipewire-pulse
@@ -188,7 +186,6 @@ sof-firmware
 spotify-launcher
 starship
 sudo
-swaybg
 swaync
 swayosd
 switcheroo-control

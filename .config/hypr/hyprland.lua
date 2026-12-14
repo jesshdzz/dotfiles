@@ -313,7 +313,7 @@ hl.window_rule({
 -- Diálogos y utilidades que se ven mejor flotando
 hl.window_rule({
     name  = "float-utilities",
-    match = { class = "^(org.pulseaudio.pavucontrol|pavucontrol|blueman-manager|nm-connection-editor|org.gnome.Calculator|xdg-desktop-portal-gtk|hyprland-share-picker)$" },
+    match = { class = "^(nm-connection-editor|org.gnome.Calculator|xdg-desktop-portal-gtk|hyprland-share-picker)$" },
     float = true,
     size  = "900 600",
 })
