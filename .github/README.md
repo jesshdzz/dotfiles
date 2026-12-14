@@ -23,7 +23,8 @@ dots restore <archivo>      # deshacer cambios de un archivo
 | `.config/waybar/` | Barra superior y sus scripts (clima, visualizador) |
 | `.config/swaync/` | Centro de notificaciones |
 | `.config/alacritty/`, `.config/fish/`, `.config/nvim/`, `.config/btop/` | Terminal, shell, Neovim (NvChad) y btop |
-| `.config/dotfiles/` | Este README y la lista de paquetes |
+| `.config/dotfiles/` | Lista de paquetes (`paquetes.txt`) |
+| `.github/` | Este README |
 
 No se guardan los archivos que genera el selector de temas (colores de cada app): se recrean al aplicar un tema.
 Tampoco los fondos de pantalla (`~/Imágenes/Wallpapers`), solo los enlaces que los asignan a cada tema.
@@ -33,7 +34,7 @@ Tampoco los fondos de pantalla (`~/Imágenes/Wallpapers`), solo los enlaces que 
 ```bash
 # 1. Paquetes
 sudo pacman -S --needed git
-git clone --bare <URL-del-repo> ~/.dotfiles
+git clone --bare https://github.com/jesshdzz/dotfiles.git ~/.dotfiles
 alias dots='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
 dots checkout            # si se queja de archivos existentes, muévelos y repite
 dots config status.showUntrackedFiles no
