@@ -16,7 +16,7 @@ local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 -- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "1a1b26", fg = "c0caf5", accent = "7aa2f7", accent2 = "bb9af7", inactive = "414868" }
+local c = { bg = "1a1b26", fg = "c0caf5", accent = "7aa2f7", accent2 = "bb9af7", inactive = "414868", pop = "ff9e64" }
 -- THEME-END
 
 ------------------
@@ -68,7 +68,7 @@ hl.config({
         gaps_out    = 12,
         border_size = 2,
         col = {
-            active_border   = { colors = { "rgba(" .. c.accent .. "ee)", "rgba(" .. c.accent2 .. "ee)" }, angle = 45 },
+            active_border   = "rgba(" .. (c.pop or c.accent) .. "ee)",   -- color de contraste del tema
             inactive_border = "rgba(" .. c.inactive .. "aa)",
         },
         resize_on_border = true,

@@ -27,7 +27,7 @@ rgb() { printf '%d, %d, %d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
 hypr="$HOME/.config/hypr/hyprland.lua"
 block=$(cat <<EOF
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "$bg", fg = "$fg", accent = "$accent", accent2 = "$accent2", inactive = "$inactive" }
+local c = { bg = "$bg", fg = "$fg", accent = "$accent", accent2 = "$accent2", inactive = "$inactive", pop = "$pop" }
 -- THEME-END
 EOF
 )

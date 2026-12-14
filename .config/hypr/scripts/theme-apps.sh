@@ -178,9 +178,7 @@ CONF
 cat > "$HOME/.config/cava/config" <<CONF
 # cava en la terminal · colores del tema actual (generado por theme-apps.sh)
 [color]
-gradient = 1
-gradient_count = 2
-gradient_color_1 = '#$accent'
-gradient_color_2 = '#$accent2'
+gradient = 0
+foreground = '#${pop:-$accent}'
 CONF
 exit 0
