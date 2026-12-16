@@ -16,7 +16,7 @@ local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 -- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "1a1b26", fg = "c0caf5", accent = "7aa2f7", accent2 = "bb9af7", inactive = "414868", pop = "ff9e64" }
+local c = { bg = "1e1e2e", fg = "cdd6f4", accent = "89b4fa", accent2 = "cba6f7", inactive = "45475a", pop = "fab387" }
 -- THEME-END
 
 ------------------
@@ -47,12 +47,11 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 ---- AUTOINICIO ----
 -------------------
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
+    -- waybar, swaync, hypridle y hyprsunset son servicios habilitados de systemd (se reinician si fallan).
+    -- Se les pasa el entorno para que las apps abiertas desde la barra hereden cursor, Qt, etc.
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_TYPE XDG_SESSION_DESKTOP XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_SIZE QT_QPA_PLATFORM QT_WAYLAND_DISABLE_WINDOWDECORATION ELECTRON_OZONE_PLATFORM_HINT MOZ_ENABLE_WAYLAND SSH_AUTH_SOCK")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
-    hl.exec_cmd("swayosd-server")
-    hl.exec_cmd("hypridle")
+    hl.exec_cmd("systemctl --user start swayosd")
     hl.exec_cmd(scripts .. "/theme-bg.sh restore")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("wl-paste --watch cliphist store")
@@ -158,8 +157,8 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.5, bezier = 
 -----------------
 hl.config({
     input = {
-        kb_layout  = "us,latam",            -- Inglés (EE. UU.) + Español latinoamericano
-        kb_options = "grp:alt_shift_toggle", -- Alt+Shift alterna distribuciones
+        kb_layout  = "us",
+        kb_variant = "altgr-intl",           -- AltGr + a e i o u n → á é í ó ú ñ
         numlock_by_default = true,
 
         follow_mouse = 1,

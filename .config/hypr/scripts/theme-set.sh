@@ -272,10 +272,7 @@ fi
 hyprctl reload >/dev/null 2>&1 || true
 pkill -SIGUSR2 -x waybar || true
 swaync-client -rs >/dev/null 2>&1 || true
-if pgrep -x swayosd-server >/dev/null; then
-  pkill -x swayosd-server || true
-  setsid -f swayosd-server >/dev/null 2>&1
-fi
+systemctl --user restart swayosd || true
 touch "$HOME/.config/alacritty/alacritty.toml"   # Alacritty recarga los colores al instante
 
 notify-send -t 2500 "Tema aplicado" "$name"

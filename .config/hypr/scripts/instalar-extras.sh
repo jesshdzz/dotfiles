@@ -10,5 +10,5 @@ for d in /etc/brave/policies/managed /etc/opt/chrome/policies/managed; do
 done
 
 ~/.config/hypr/scripts/theme-apps.sh
-pkill -x waybar; setsid -f waybar >/dev/null 2>&1
+systemctl --user restart waybar
 echo "Listo. Abre una terminal nueva para ver el prompt de Starship."

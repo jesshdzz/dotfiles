@@ -1,0 +1,10 @@
+[Unit]
+Description=SwayOSD (indicador de volumen y brillo)
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swayosd-server
+Slice=session.slice
+# Sin él no funcionan ni la rueda en Waybar ni las teclas de volumen/brillo
+Restart=always
+RestartSec=2

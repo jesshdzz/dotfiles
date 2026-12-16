@@ -47,5 +47,6 @@ CTRL + IMPR            Captura de pantalla
 SUPER + IMPR           Selector de color
 ALT + IMPR             Grabar región (otra vez: detener)
 ALT + SHIFT + IMPR     Grabar pantalla (otra vez: detener)
-ALT + SHIFT            Cambiar teclado us/latam
+ALTGR + A/E/I/O/U/N    á é í ó ú ñ  (SHIFT: mayúsculas)
+ALTGR + Y  /  ALTGR + /  ü  ¿
 LIST

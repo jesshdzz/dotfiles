@@ -91,6 +91,7 @@ hyprland
 hyprlock
 hyprpicker
 hyprpolkitagent
+hyprsunset
 inetutils
 iwd
 jfsutils

@@ -23,6 +23,7 @@ dots restore <archivo>      # deshacer cambios de un archivo
 | `.config/waybar/` | Barra superior y sus scripts (clima, visualizador) |
 | `.config/swaync/` | Centro de notificaciones |
 | `.config/alacritty/`, `.config/fish/`, `.config/nvim/`, `.config/btop/` | Terminal, shell, Neovim (NvChad) y btop |
+| `.config/systemd/user/` | Servicios de la sesión (barra, notificaciones, reposo, luz nocturna y OSD): se reinician si fallan |
 | `.config/dotfiles/` | Lista de paquetes (`paquetes.txt`) |
 | `.github/` | Este README |
 
@@ -48,6 +49,11 @@ sudo pacman -S --needed - < ~/.config/dotfiles/paquetes.txt   # los de AUR falla
 
 # 4. Pantalla de inicio de sesión
 ~/.config/hypr/sddm/sddm-sync.sh
+
+# 5. Suspender al cerrar la tapa aunque haya un monitor externo
+sudo mkdir -p /etc/systemd/logind.conf.d
+printf '[Login]\nHandleLidSwitchDocked=suspend\n' | sudo tee /etc/systemd/logind.conf.d/lid.conf
+sudo systemctl reload systemd-logind
 ```
 
 Copia también tus fondos a `~/Imágenes/Wallpapers` para que los temas los encuentren.
