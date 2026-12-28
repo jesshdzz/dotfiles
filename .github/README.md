@@ -2,6 +2,26 @@
 
 Un escritorio que toma sus colores del fondo de pantalla: barra de pastillas que se transforman en paneles (Quickshell), ventanas de vidrio, 12 temas y un bloqueo como las tarjetas de título de Evangelion.
 
+![Escritorio con el tema Tokyo Night: terminal, btop y código sobre un café de noche](capturas/escritorio.jpg)
+
+| Temas y sus fondos | Mapa de workspaces |
+|---|---|
+| ![Selector de temas con un fondo representativo de cada uno](capturas/temas.jpg) | ![Los diez workspaces en miniatura con sus ventanas](capturas/mapa.jpg) |
+| **Avisos, calendario, clima y música** | **Ajustes rápidos** |
+| ![Panel de avisos con música y calendario](capturas/avisos.jpg) | ![Panel de ajustes con volumen, brillo y estado del equipo](capturas/ajustes.jpg) |
+| **Buscador** | **Bloqueo** |
+| ![Buscador de aplicaciones y acciones](capturas/buscador.jpg) | ![Pantalla de bloqueo como tarjeta de título de Evangelion](capturas/bloqueo.jpg) |
+
+Cada tema cambia la barra, las ventanas, la terminal y las aplicaciones:
+
+| Catppuccin | Catppuccin Latte |
+|---|---|
+| ![El mismo escritorio con Catppuccin](capturas/tema-catppuccin.jpg) | ![El mismo escritorio con Catppuccin Latte](capturas/tema-latte.jpg) |
+| **Gruvbox** | **Nothing** |
+| ![El mismo escritorio con Gruvbox](capturas/tema-gruvbox.jpg) | ![El mismo escritorio con Nothing](capturas/tema-nothing.jpg) |
+
+## Atajos
+
 | Atajo | Qué abre |
 |---|---|
 | `SUPER + ESPACIO` | Buscar aplicaciones, ventanas y acciones, o calcular |
