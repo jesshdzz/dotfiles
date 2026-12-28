@@ -4,7 +4,6 @@ import QtQuick
 Item {
     id: root
     property alias icon: glyph.name
-    property alias path: glyph.path
     property alias text: label.text
     property color color: Theme.fg
     property bool dot: false
@@ -32,7 +31,7 @@ Item {
         id: row
         anchors.centerIn: parent
         spacing: 6
-        Icon { id: glyph; visible: path; color: root.color; anchors.verticalCenter: parent.verticalCenter }
+        Icon { id: glyph; visible: name; color: root.color; anchors.verticalCenter: parent.verticalCenter }
         Label { id: label; visible: text; color: root.color; anchors.verticalCenter: parent.verticalCenter }
     }
     Rectangle {

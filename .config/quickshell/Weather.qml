@@ -14,6 +14,7 @@ Singleton {
 
     function iconFor(code, night) {
         if (code === 113) return night ? "moon" : "sun"
+        if (code === 116 && !night) return "partly"
         if ([116, 119, 122].includes(code)) return "cloud"
         if ([143, 248, 260].includes(code)) return "fog"
         if ([200, 386, 389, 392, 395].includes(code)) return "storm"

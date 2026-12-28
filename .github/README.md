@@ -21,7 +21,7 @@ dots restore <archivo>      # deshacer cambios de un archivo
 | `.config/hypr/` | Hyprland (Lua), hyprlock, hypridle, scripts (temas, carrusel de fondos, capturas, grabación, menús…) y el tema de SDDM |
 | `.config/themes/` | Paletas de los 12 temas y enlaces a sus fondos. «Del fondo» saca la suya de la imagen (`theme-colors.py`) |
 | `Imágenes/Wallpapers/` | Fondos de pantalla (unos 100 MB) |
-| `.local/share/fonts/doto/`, `.config/fontconfig/` | Fuente Doto (licencia OFL) para la hora del tema Nothing |
+| `.local/share/fonts/`, `.config/fontconfig/` | Rubik, la letra de la barra, y Doto, la de la hora del tema Nothing (ambas con licencia OFL) |
 | `.config/quickshell/` | Barra de pastillas. `barra.sh waybar` vuelve a la anterior; si Quickshell falla varias veces seguidas, vuelve sola |
 | `.config/waybar/` | Barra de respaldo y sus scripts (clima, música, visualizador, calendario) |
 | `.config/swaync/` | Centro de notificaciones |

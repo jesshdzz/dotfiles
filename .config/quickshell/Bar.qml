@@ -108,8 +108,7 @@ PanelWindow {
         BarButton {   // música: solo si hay algo sonando o en pausa
             id: music
             visible: SystemInfo.player !== null
-            path: SystemInfo.playing ? "" : paths.play
-            readonly property var paths: ({ play: "M8 5.500v13l10.500-6.500z" })
+            icon: SystemInfo.playing ? "" : "play"
             implicitWidth: 30
             tip: SystemInfo.player ? [SystemInfo.player.trackTitle, SystemInfo.player.trackArtist].filter(Boolean).join(" · ") : ""
             onClicked: SystemInfo.player.togglePlaying(); onScrolled: up => up ? SystemInfo.player.next() : SystemInfo.player.previous(); onHovered: (b, inside) => tooltip.hover(b, inside)
@@ -166,7 +165,7 @@ PanelWindow {
 
         BarButton {
             visible: SystemInfo.recording !== ""
-            text: SystemInfo.recording; path: "M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0"; color: Theme.red
+            icon: "stop"; text: SystemInfo.recording; color: Theme.red
             tip: "Grabando, clic para detener"; keys: "SUPER + ALT + C"
             onClicked: bar.script("screenrecord.sh"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
@@ -227,7 +226,7 @@ PanelWindow {
             onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
-            icon: "sun"; tip: "Brillo, con la rueda"; keys: "teclas de brillo"
+            icon: "brightness"; tip: "Brillo, con la rueda"; keys: "teclas de brillo"
             onScrolled: up => bar.script("brightness.sh", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
@@ -247,8 +246,7 @@ PanelWindow {
         BarButton {
             readonly property var on: Bluetooth.devices.values.filter(d => d.connected)
             readonly property bool powered: Bluetooth.defaultAdapter?.enabled ?? false
-            icon: "bluetooth"; color: on.length ? Theme.pop : powered ? Theme.fg : Theme.dim
-            opacity: powered ? 1 : 0.6
+            icon: on.length ? "bluetoothOn" : powered ? "bluetooth" : "bluetoothOff"; color: on.length ? Theme.pop : Theme.fg
             tip: on.length ? on.map(d => d.batteryAvailable ? `${d.name} ${Math.round(d.battery * 100)} %` : d.name).join(", ") : powered ? "Bluetooth sin dispositivos" : "Bluetooth apagado"
             keys: "SUPER + CTRL + B"; onClicked: bar.tui("bluetooth", "bluetui"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
@@ -262,9 +260,7 @@ PanelWindow {
             readonly property int level: Math.round(device.percentage * 100)
             readonly property real remaining: device.timeToEmpty || device.timeToFull
             visible: device.isLaptopBattery
-            path: outline + (UPower.onBattery ? [5.5, 8.5, 11.5, 14.5].slice(0, Math.max(1, Math.ceil(level / 25))).map(x => `M${x} 10.500v3`).join("")
-                                              : "M11.500 9.500l-2.500 3h3l-2.500 3")
-            readonly property string outline: "M5 7.500h11.500a2.500 2.500 0 0 1 2.500 2.500v4a2.500 2.500 0 0 1-2.500 2.500H5a2.500 2.500 0 0 1-2.500-2.500v-4A2.500 2.500 0 0 1 5 7.500zM21.500 11v2"
+            icon: !UPower.onBattery ? "charging" : level <= 10 ? "batteryLow" : "battery" + Math.round(level / 100 * 7)
             text: level; color: UPower.onBattery && level <= 20 ? Theme.red : Theme.fg
             tip: `Batería ${level} %` + (remaining ? `, ${Math.floor(remaining / 3600)} h ${Math.floor(remaining % 3600 / 60)} min ${UPower.onBattery ? "restantes" : "para llenarse"}` : "") + (device.changeRate ? `, ${device.changeRate.toFixed(1)} W` : "")
             onHovered: (b, inside) => tooltip.hover(b, inside)

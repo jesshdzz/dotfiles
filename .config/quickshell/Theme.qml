@@ -23,7 +23,7 @@ Singleton {
     Behavior on dim { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
     Behavior on pop { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
 
-    readonly property string font: "Adwaita Sans"
+    readonly property string font: "Rubik"
     // El tema Nothing trae su propia letra para la hora
     readonly property bool dots: (palette.lock_font ?? "").startsWith("Doto")
     // Arranca al instante y frena despacio, como las ventanas (hyprland.lua, curva «silk»)
