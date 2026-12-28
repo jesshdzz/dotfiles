@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Elige la barra: barra.sh quickshell | waybar (con swaync para las notificaciones)
-# Órdenes para la que esté puesta (atajos): barra.sh ocultar | avisos | ajustes | temas | silencio
+# Órdenes para la que esté puesta (atajos): ocultar y silencio, o un panel: avisos, ajustes, temas, fondos, apps, sesion, captura, portapapeles, atajos
 bar() { qs ipc call barra "$@" >/dev/null 2>&1; }
 old() { pgrep -x swaync >/dev/null && swaync-client "$@"; }   # sin swaync, su cliente espera para siempre
 case "${1:-}" in
@@ -20,6 +20,12 @@ case "${1:-}" in
   avisos)   bar panel avisos  || old -t -sw ;;
   ajustes)  bar panel ajustes || old -t -sw ;;
   temas)    bar panel temas   || exec "$HOME/.config/hypr/scripts/theme-menu.sh" ;;
+  apps)     bar panel apps    || exec fuzzel ;;
+  sesion)   bar panel sesion  || exec "$HOME/.config/hypr/scripts/power-menu.sh" ;;
+  captura)  bar panel captura || exec "$HOME/.config/hypr/scripts/capture-menu.sh" ;;
+  fondos)   bar panel fondos  || exec "$HOME/.config/hypr/scripts/wallpaper-carousel.py" ;;
+  atajos)   bar panel atajos  || exec "$HOME/.config/hypr/scripts/keybinds.sh" ;;
+  portapapeles) bar panel portapapeles || exec "$HOME/.config/hypr/scripts/clipboard.sh" ;;
   silencio) bar silencio      || old -d -sw ;;
-  *) echo "Uso: barra.sh quickshell | waybar | ocultar | avisos | ajustes | temas | silencio" >&2; exit 1 ;;
+  *) echo "Uso: barra.sh quickshell | waybar | ocultar | silencio | <panel>" >&2; exit 1 ;;
 esac

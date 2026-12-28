@@ -11,7 +11,7 @@ local terminal    = "alacritty"
 local browser     = "brave-origin"
 local fileManager = "nautilus"
 local editor      = "code"
-local menu        = "fuzzel"
+local menu        = os.getenv("HOME") .. "/.config/hypr/scripts/barra.sh apps"   -- lanzador
 local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 -- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
@@ -63,8 +63,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd(scripts .. "/battery-notify.sh")
-    -- El carrusel queda cargado para abrirse al instante
-    hl.exec_cmd(scripts .. "/wallpaper-carousel.py --hidden")
 end)
 
 ---------------------
@@ -224,22 +222,22 @@ web("D", "https://drive.google.com")         -- Google Drive
 web("L", "https://classroom.google.com")     -- Classroom
 
 -- Sistema
-bind(mod .. " + ESCAPE",         run(scripts .. "/power-menu.sh"))
+bind(mod .. " + ESCAPE",         run(scripts .. "/barra.sh sesion"))
 bind(mod .. " + CTRL + L",       run("loginctl lock-session"))
 bind(mod .. " + ALT + L",        run("loginctl lock-session"))
 bind(mod .. " + SHIFT + SPACE",  run(scripts .. "/barra.sh ocultar"))    -- mostrar/ocultar barra
 bind(mod .. " + CTRL + W",       run(scripts .. "/tui-toggle.sh wifi nmtui"))          -- Wi-Fi
 bind(mod .. " + CTRL + B",       run(scripts .. "/tui-toggle.sh bluetooth bluetui"))   -- Bluetooth
 bind(mod .. " + CTRL + A",       run(scripts .. "/tui-toggle.sh audio wiremix"))       -- mezclador de audio
-bind(mod .. " + CTRL + V",       run(scripts .. "/clipboard.sh"))       -- historial del portapapeles
+bind(mod .. " + CTRL + V",       run(scripts .. "/barra.sh portapapeles"))       -- historial del portapapeles
 bind(mod .. " + SHIFT + R",      hl.dsp.reload_config())
-bind(mod .. " + K",              run(scripts .. "/keybinds.sh"))        -- ver atajos
+bind(mod .. " + K",              run(scripts .. "/barra.sh atajos"))        -- ver atajos
 bind(mod .. " + N",              run(scripts .. "/barra.sh avisos"))     -- notificaciones, calendario y música
 bind(mod .. " + A",              run(scripts .. "/barra.sh ajustes"))    -- volumen, brillo, conexiones y energía
 bind(mod .. " + CTRL + N",       run(scripts .. "/barra.sh silencio"))   -- no molestar
 bind(mod .. " + CTRL + SHIFT + SPACE", run(scripts .. "/barra.sh temas")) -- selector de temas
 bind(mod .. " + CTRL + SPACE",   run(scripts .. "/theme-bg.sh next"))   -- siguiente fondo
-bind(mod .. " + ALT + SPACE",    run("busctl --user call local.hypr.WallpaperCarousel /local/hypr/WallpaperCarousel org.freedesktop.Application Activate 'a{sv}' 0 || " .. scripts .. "/wallpaper-carousel.py")) -- elegir fondo (ya está cargado; si no, se inicia)
+bind(mod .. " + ALT + SPACE",    run(scripts .. "/barra.sh fondos"))     -- elegir fondo
 
 -- Ventanas
 bind(mod .. " + W",              hl.dsp.window.close())
@@ -289,7 +287,7 @@ bind(mod .. " + mouse:272",      hl.dsp.window.drag(),   { mouse = true })
 bind(mod .. " + mouse:273",      hl.dsp.window.resize(), { mouse = true })
 
 -- Capturas y grabación
-bind(mod .. " + C",              run(scripts .. "/capture-menu.sh"))        -- menú: región, ventana, monitor, grabar, color
+bind(mod .. " + C",              run(scripts .. "/barra.sh captura"))        -- menú: región, ventana, monitor, grabar, color
 bind(mod .. " + CTRL + C",       run(scripts .. "/screenshot.sh region"))
 bind("PRINT",                    run(scripts .. "/screenshot.sh region"))   -- teclado del portátil
 bind(mod .. " + ALT + C",        run(scripts .. "/screenrecord.sh region")) -- el mismo atajo la detiene

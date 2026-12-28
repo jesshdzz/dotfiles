@@ -175,11 +175,11 @@ FocusScope {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: (parent.width - 5 * 34) / 4
-                IconButton { icon: "camera"; onClicked: root.leave(Theme.scripts + "/capture-menu.sh") }
+                IconButton { icon: "camera"; onClicked: root.host.toggle("captura") }
                 IconButton { icon: SystemInfo.recording ? "stop" : "record"; color: SystemInfo.recording ? Theme.red : Theme.fg; onClicked: root.leave(Theme.scripts + "/screenrecord.sh", "region") }
                 IconButton { icon: "palette"; onClicked: root.host.toggle("temas") }
                 IconButton { icon: "lock"; onClicked: root.leave("loginctl", "lock-session") }
-                IconButton { icon: "power"; onClicked: root.leave(Theme.scripts + "/power-menu.sh") }
+                IconButton { icon: "power"; onClicked: root.host.toggle("sesion") }
             }
         }
     }

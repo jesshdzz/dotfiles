@@ -1,5 +1,6 @@
 # Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
 name="Nord"
+cover="cometa.jpg"
 mode=dark          # dark | light
 bg=2e3440
 surface=3b4252

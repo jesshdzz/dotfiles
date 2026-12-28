@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Fondos del tema actual:
-#   theme-bg.sh first    → primer fondo del tema (al cambiar de tema)
+#   theme-bg.sh first    → fondo representativo del tema («cover» en su archivo colors)
 #   theme-bg.sh next     → siguiente fondo del tema (SUPER + CTRL + SPACE)
-#   theme-bg.sh set <imagen> → una imagen concreta (wallpaper-carousel.py)
+#   theme-bg.sh set <imagen> → una imagen concreta (panel de temas y fondos)
 #   theme-bg.sh restore  → vuelve a poner el fondo guardado (al iniciar sesión)
 # Para añadir fondos, copia imágenes a ~/.config/themes/<tema>/backgrounds/
 set -uo pipefail
@@ -16,7 +16,8 @@ mapfile -t bgs < <(find -L "$dir" -maxdepth 1 -type f \( -iname '*.png' -o -inam
 pick=""
 case "${1:-restore}" in
   first)
-    pick="${bgs[0]:-}" ;;
+    cover=$(sed -n 's/^cover="\(.*\)"$/\1/p' "$THEMES/current/colors")
+    [[ -n "$cover" && -f "$dir/$cover" ]] && pick="$dir/$cover" || pick="${bgs[0]:-}" ;;
   next)
     cur=$(readlink -f "$link" 2>/dev/null || true)
     for i in "${!bgs[@]}"; do

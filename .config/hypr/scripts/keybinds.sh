@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Lista de atajos (SUPER + K)
-fuzzel --dmenu --namespace keybinds --prompt "󰌌  " --width 60 --lines 20 <<'LIST' >/dev/null
+# Lista de atajos (SUPER + K). Con «lista» solo la escribe: así la lee la barra.
+show() { if [[ "${1:-}" == lista ]]; then cat; else fuzzel --dmenu --namespace keybinds --prompt "󰌌  " --width 60 --lines 20 >/dev/null; fi; }
+show "$@" <<'LIST'
 SUPER + ENTER          Terminal
 SUPER + SPACE          Lanzador de apps
 SUPER + B              Navegador
@@ -43,12 +44,13 @@ SUPER + CTRL + B       Bluetooth
 SUPER + CTRL + A       Mezclador de audio
 SUPER + SHIFT + SPACE  Ocultar barra
 SUPER + SHIFT + R      Recargar config
-SUPER + CTRL + SHIFT + SPACE  Selector de temas
+SUPER + CTRL + SHIFT + SPACE  Temas y fondos
 SUPER + CTRL + SPACE   Siguiente fondo
-SUPER + ALT + SPACE    Elegir fondo (carrusel)
+SUPER + ALT + SPACE    Elegir fondo
 SUPER + C              Menú de captura y grabación
 SUPER + CTRL + C       Captura de región (también IMPR)
 SUPER + ALT + C        Grabar región (otra vez: detener)
 ALTGR + A/E/I/O/U/N    á é í ó ú ñ  (SHIFT: mayúsculas)
-ALTGR + Y  /  ALTGR + /  ü  ¿
+ALTGR + Y              ü
+ALTGR + /              ¿
 LIST

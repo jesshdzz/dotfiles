@@ -11,6 +11,7 @@ Rectangle {
     readonly property bool open: panel !== null
     readonly property bool busy: open || shrink.running
     property bool alignRight: false
+    property bool follow: false                  // cerrada, sigue a su contenido sin animación propia (ya la llevan los iconos)
 
     height: open && loader.item ? loader.item.implicitHeight : 36
     width: open && loader.item ? loader.item.implicitWidth : row.implicitWidth + padding * 2
@@ -18,7 +19,7 @@ Rectangle {
     color: Theme.glass
     clip: true
     onPanelChanged: if (panel) { shrink.stop(); loader.sourceComponent = panel; loader.forceActiveFocus() } else shrink.restart()
-    Behavior on width { NumberAnimation { duration: 700; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
+    Behavior on width { enabled: !root.follow || root.busy; NumberAnimation { duration: 700; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
     Behavior on height { NumberAnimation { duration: 700; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
     Behavior on radius { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
     Timer { id: shrink; interval: 720; onTriggered: loader.sourceComponent = null }

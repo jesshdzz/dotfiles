@@ -1,5 +1,6 @@
 # Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
 name="Everforest"
+cover="03. Green Lush.png"
 mode=dark          # dark | light
 bg=2d353b
 surface=343f44

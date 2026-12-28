@@ -1,5 +1,6 @@
 # Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
 name="Kanagawa"
+cover="Totoro Sunflower.png"
 mode=dark          # dark | light
 bg=1f1f28
 surface=2a2a37

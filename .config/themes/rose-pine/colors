@@ -1,5 +1,6 @@
 # Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
 name="Rosé Pine"
+cover="8.jpg"
 mode=dark          # dark | light
 bg=191724
 surface=1f1d2e

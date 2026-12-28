@@ -4,8 +4,9 @@ import Quickshell
 import Quickshell.Hyprland
 
 Singleton {
-    property string open: ""      // "avisos", "ajustes" o "temas"
+    property string open: ""      // el nombre de uno de los paneles de Bar.qml
     property string screen: ""
+    readonly property bool themes: open === "temas" || open === "fondos"   // el mismo panel: «fondos» empieza en la fila de abajo
 
     function toggle(name, onScreen) {
         const target = onScreen ?? Hyprland.focusedMonitor?.name ?? Quickshell.screens[0].name

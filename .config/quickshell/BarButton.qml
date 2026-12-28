@@ -7,6 +7,7 @@ Item {
     property alias text: label.text
     property color color: Theme.fg
     property bool dot: false
+    property bool folded: false      // plegado: no ocupa sitio hasta que se despliega la pastilla
     property string tip
     property string keys
     signal clicked
@@ -16,7 +17,12 @@ Item {
 
     height: parent.height
     implicitWidth: row.implicitWidth + 12
-    width: implicitWidth
+    width: folded ? 0 : implicitWidth
+    visible: width > 0
+    opacity: folded ? 0 : 1
+    clip: folded || spread.running
+    Behavior on width { NumberAnimation { id: spread; duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
+    Behavior on opacity { NumberAnimation { duration: 220 } }
 
     Rectangle {
         anchors.centerIn: parent

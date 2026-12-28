@@ -4,10 +4,13 @@ Un escritorio que toma sus colores del fondo de pantalla: barra de pastillas que
 
 | Atajo | Qué abre |
 |---|---|
+| `SUPER + ESPACIO` | Aplicaciones |
 | `SUPER + N` | Avisos, calendario, clima y música |
 | `SUPER + A` | Ajustes rápidos y estado del equipo |
-| `SUPER + CTRL + SHIFT + ESPACIO` | Temas |
-| `SUPER + ALT + ESPACIO` | Carrusel de fondos |
+| `SUPER + CTRL + SHIFT + ESPACIO` | Temas y sus fondos |
+| `SUPER + ALT + ESPACIO` | Lo mismo, empezando por los fondos |
+| `SUPER + C` | Capturar o grabar |
+| `SUPER + ESC` | Bloquear, suspender, apagar… |
 | `SUPER + CTRL + ESPACIO` | Siguiente fondo |
 | `SUPER + K` | Todos los atajos |
 
@@ -34,7 +37,7 @@ dots restore <archivo>      # deshacer cambios de un archivo
 |---|---|
 | `.config/hypr/` | Hyprland (Lua), hyprlock, hypridle, scripts (temas, carrusel de fondos, capturas, grabación, menús…) y el tema de SDDM |
 | `.config/themes/` | Paletas de los 12 temas y enlaces a sus fondos. «Del fondo» saca la suya de la imagen (`theme-colors.py`). Tras cambiar una paleta, `test-theme-colors.py` comprueba que el código se lea |
-| `Imágenes/Wallpapers/` | Fondos de pantalla (unos 100 MB) |
+| `Imágenes/Wallpapers/` | Fondos de pantalla (unos 130 MB). Parte viene de [rose-pine/wallpapers](https://github.com/rose-pine/wallpapers), [nordic-wallpapers](https://github.com/linuxdotexe/nordic-wallpapers), [catppuccin-wallpapers](https://github.com/zhichaoh/catppuccin-wallpapers) y [tokyo-night/wallpapers](https://github.com/tokyo-night/wallpapers) |
 | `.local/share/fonts/`, `.config/fontconfig/` | Rubik, la letra de la barra, y Doto, la de la hora del tema Nothing (ambas con licencia OFL) |
 | `.config/quickshell/` | Barra de pastillas, paneles y notificaciones. `barra.sh waybar` vuelve a lo anterior; si Quickshell falla varias veces seguidas, vuelve solo |
 | `.config/waybar/` | Barra de respaldo y sus scripts (clima, música, visualizador, calendario) |

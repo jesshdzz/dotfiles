@@ -1,5 +1,6 @@
 # Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
 name="Catppuccin Latte"
+cover="907796.png"
 mode=light          # dark | light
 bg=eff1f5
 surface=e6e9ef

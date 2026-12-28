@@ -68,7 +68,7 @@ PanelWindow {
 
         BarButton {
             icon: "arch"; tip: "Aplicaciones, clic derecho: temas"; keys: "SUPER + ESPACIO"
-            onClicked: bar.run("fuzzel"); onRightClicked: bar.toggle("temas"); onHovered: (b, inside) => tooltip.hover(b, inside)
+            onClicked: bar.toggle("apps"); onRightClicked: bar.toggle("temas"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         Row {
             height: parent.height
@@ -106,7 +106,7 @@ PanelWindow {
                 }
             }
         }
-        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, bar.panel === "avisos" ? 130 : 300); visible: bar.panel !== "temas" }
+        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, bar.panel === "avisos" ? 130 : 300); visible: !["temas", "fondos"].includes(bar.panel) }
     }
 
     // ── Centro ────────────────────────────────────────────────
@@ -117,7 +117,7 @@ PanelWindow {
         y: bar.top
         spacing: 4
         visible: bar.resting || busy
-        panel: bar.panel === "avisos" ? noticesPanel : bar.panel === "temas" ? themesPanel : bar.notice ? noticePopup : null
+        panel: ({ avisos: noticesPanel, temas: themesPanel, fondos: wallsPanel, apps: appsPanel, portapapeles: clipboardPanel, atajos: keysPanel })[bar.panel] ?? (bar.notice ? noticePopup : null)
 
         BarButton {   // música: solo si hay algo sonando o en pausa
             id: music
@@ -170,6 +170,12 @@ PanelWindow {
     function toggle(name) { Panels.toggle(name, modelData.name) }
     Component { id: noticesPanel; NoticesPanel { now: clock.date } }
     Component { id: themesPanel; ThemesPanel {} }
+    Component { id: wallsPanel; ThemesPanel { walls: true } }
+    Component { id: appsPanel; AppsPanel {} }
+    Component { id: clipboardPanel; ClipboardPanel {} }
+    Component { id: keysPanel; KeysPanel {} }
+    Component { id: sessionPanel; SessionPanel { host: bar } }
+    Component { id: capturePanel; CapturePanel { host: bar } }
     Component { id: settingsPanel; SettingsPanel { host: bar } }
     Component {
         id: noticePopup
@@ -191,7 +197,12 @@ PanelWindow {
         spacing: 1
         alignRight: true
         visible: bar.resting || busy
-        panel: bar.panel === "ajustes" ? settingsPanel : null
+        // En reposo, solo lo que dice algo; con el ratón encima se despliega hacia la izquierda y lo visible no se mueve
+        follow: true
+        property bool spread: false
+        HoverHandler { id: near; onHoveredChanged: unfold.restart() }
+        Timer { id: unfold; interval: near.hovered ? 90 : 700; onTriggered: right.spread = near.hovered }
+        panel: ({ ajustes: settingsPanel, sesion: sessionPanel, captura: capturePanel })[bar.panel] ?? null
 
         BarButton {
             visible: SystemInfo.recording !== ""
@@ -200,19 +211,33 @@ PanelWindow {
             onClicked: bar.script("screenrecord.sh"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
+            folded: !right.spread
             icon: "left"; tip: "Ajustes"; keys: "SUPER + A"
             onClicked: bar.toggle("ajustes"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
+            folded: !right.spread
+            icon: "power"; tip: "Sesión, clic derecho: bloquear"; keys: "SUPER + ESC"
+            onClicked: bar.toggle("sesion"); onRightClicked: bar.run("loginctl", "lock-session"); onHovered: (b, inside) => tooltip.hover(b, inside)
+        }
+        BarButton {
+            folded: !right.spread
             icon: "cpu"; text: SystemInfo.cpu + " %"
             tip: "Procesador, abre btop"; keys: "SUPER + SHIFT + T"
             onClicked: bar.tui("monitor", "btop"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
+            folded: !right.spread
             icon: "camera"; tip: "Capturar o grabar, clic derecho: región"; keys: "SUPER + C"
-            onClicked: bar.script("capture-menu.sh"); onRightClicked: bar.script("screenshot.sh", "region"); onHovered: (b, inside) => tooltip.hover(b, inside)
+            onClicked: bar.toggle("captura"); onRightClicked: bar.script("screenshot.sh", "region"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
+            folded: !right.spread
+            icon: "brightness"; tip: "Brillo, con la rueda"; keys: "teclas de brillo"
+            onScrolled: up => bar.script("brightness.sh", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
+        }
+        BarButton {
+            folded: !right.spread && (profile === PowerProfile.Balanced || profile === PowerProfile.Performance && !UPower.onBattery)
             readonly property int profile: PowerProfiles.profile
             icon: profile === PowerProfile.Performance ? "performance" : profile === PowerProfile.PowerSaver ? "saver" : "balanced"
             tip: "Energía: " + (profile === PowerProfile.Performance ? "rendimiento" : profile === PowerProfile.PowerSaver ? "ahorro" : "equilibrada") + ", clic para cambiar"
@@ -221,10 +246,7 @@ PanelWindow {
             onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
-            icon: "brightness"; tip: "Brillo, con la rueda"; keys: "teclas de brillo"
-            onScrolled: up => bar.script("brightness.sh", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
-        }
-        BarButton {
+            folded: !right.spread && !audio?.muted
             readonly property PwNodeAudio audio: Pipewire.defaultAudioSink?.audio ?? null
             icon: !audio || audio.muted ? "muted" : audio.volume < 0.5 ? "quiet" : "volume"
             tip: !audio ? "Sin salida de audio" : (audio.muted ? "Silenciado" : `Volumen ${Math.round(audio.volume * 100)} %`) + ", clic: mezclador"; keys: "SUPER + CTRL + A"
@@ -232,13 +254,7 @@ PanelWindow {
             onScrolled: up => bar.run("swayosd-client", "--output-volume", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
-            readonly property var wired: Networking.devices.values.find(d => d.type === DeviceType.Wired && d.connected) ?? null
-            readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi && d.connected)?.networks.values.find(n => n.connected) ?? null
-            icon: wired ? "wired" : !wifi ? "offline" : wifi.signalStrength > 0.6 ? "wifi" : wifi.signalStrength > 0.3 ? "wifi2" : "wifi1"
-            tip: wired ? "Red por cable" : wifi ? `Wi-Fi: ${wifi.name}, ${Math.round(wifi.signalStrength * 100)} %` : "Sin conexión"
-            keys: "SUPER + CTRL + W"; onClicked: bar.tui("wifi", "nmtui"); onHovered: (b, inside) => tooltip.hover(b, inside)
-        }
-        BarButton {
+            folded: !right.spread && on.length === 0
             readonly property var on: Bluetooth.devices.values.filter(d => d.connected)
             readonly property bool powered: Bluetooth.defaultAdapter?.enabled ?? false
             icon: on.length ? "bluetoothOn" : powered ? "bluetooth" : "bluetoothOff"; color: on.length ? Theme.pop : Theme.fg
@@ -246,9 +262,17 @@ PanelWindow {
             keys: "SUPER + CTRL + B"; onClicked: bar.tui("bluetooth", "bluetui"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
+            folded: !right.spread && Notices.list.length === 0 && !Notices.silent
             icon: Notices.silent ? "silent" : "bell"; dot: Notices.list.length > 0 && !Notices.silent
             tip: (Notices.list.length ? Notices.list.length + (Notices.list.length === 1 ? " aviso" : " avisos") : "Sin avisos") + ", clic derecho: no molestar"; keys: "SUPER + N"
             onClicked: bar.toggle("avisos"); onRightClicked: Notices.silent = !Notices.silent; onHovered: (b, inside) => tooltip.hover(b, inside)
+        }
+        BarButton {
+            readonly property var wired: Networking.devices.values.find(d => d.type === DeviceType.Wired && d.connected) ?? null
+            readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi && d.connected)?.networks.values.find(n => n.connected) ?? null
+            icon: wired ? "wired" : !wifi ? "offline" : wifi.signalStrength > 0.6 ? "wifi" : wifi.signalStrength > 0.3 ? "wifi2" : "wifi1"
+            tip: wired ? "Red por cable" : wifi ? `Wi-Fi: ${wifi.name}, ${Math.round(wifi.signalStrength * 100)} %` : "Sin conexión"
+            keys: "SUPER + CTRL + W"; onClicked: bar.tui("wifi", "nmtui"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
             readonly property UPowerDevice device: UPower.displayDevice
@@ -259,10 +283,6 @@ PanelWindow {
             text: level; color: UPower.onBattery && level <= 20 ? Theme.red : Theme.fg
             tip: `Batería ${level} %` + (remaining ? `, ${Math.floor(remaining / 3600)} h ${Math.floor(remaining % 3600 / 60)} min ${UPower.onBattery ? "restantes" : "para llenarse"}` : "") + (device.changeRate ? `, ${device.changeRate.toFixed(1)} W` : "")
             onHovered: (b, inside) => tooltip.hover(b, inside)
-        }
-        BarButton {
-            icon: "power"; tip: "Sesión, clic derecho: bloquear"; keys: "SUPER + ESC"
-            onClicked: bar.script("power-menu.sh"); onRightClicked: bar.run("loginctl", "lock-session"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
     }
 

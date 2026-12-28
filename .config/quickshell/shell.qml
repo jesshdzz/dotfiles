@@ -7,6 +7,7 @@ import Quickshell.Io
 ShellRoot {
     id: root
     property bool shown: true
+    Component.onCompleted: Themes.refresh()   // temas y miniaturas, listos antes de abrir el panel
 
     Variants {
         model: Quickshell.screens

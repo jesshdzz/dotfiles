@@ -1,5 +1,6 @@
 # Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
 name="Tokyo Night Moon"
+cover="01.jpg"
 mode=dark          # dark | light
 bg=222436
 surface=2f334d
