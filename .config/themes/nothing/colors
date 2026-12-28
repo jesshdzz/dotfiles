@@ -1,0 +1,24 @@
+# Paleta del tema (hex sin #). Edítala y vuelve a aplicar el tema para ver los cambios.
+name="Nothing"
+mode=dark          # dark | light
+bg=0b0b0b
+surface=1c1c1c
+fg=f2f2f2
+dim=7d7d7d
+accent=f2f2f2
+accent2=b8b8b8
+red=ff3b40
+yellow=dcdcdc
+selection=2e2e2e
+inactive=2e2e2e
+pop=d71921       # color de contraste: logo, workspace activo y botones activos
+pop_fg=ffffff    # texto sobre el color de contraste (opcional; por defecto, el fondo del tema)
+# Letra de la hora en el bloqueo y en la barra (opcional). Los puntos redondos: fontconfig/conf.d/50-doto.conf
+lock_font="Doto Black"
+clock_css='font-family: "Doto", "CaskaydiaMono Nerd Font"; font-size: 19px; font-weight: 900;'
+# Colores de terminal: normal 0-7, brillantes 8-15 (casi grises, para que solo destaque el rojo)
+c0=2e2e2e c1=ff3b40 c2=b4c4b4 c3=d8cfb4 c4=b4bcc8 c5=c6b8c6 c6=b4c6c6 c7=d0d0d0
+c8=7d7d7d c9=ff6266 c10=cbdacb c11=ebe2c8 c12=ccd4e0 c13=dccedc c14=ccdcdc c15=ffffff
+# Apps externas
+nvim_theme="monochrome"
+vscode_theme="Dark Modern"

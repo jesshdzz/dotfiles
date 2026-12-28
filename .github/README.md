@@ -19,8 +19,9 @@ dots restore <archivo>      # deshacer cambios de un archivo
 | Carpeta | Qué es |
 |---|---|
 | `.config/hypr/` | Hyprland (Lua), hyprlock, hypridle, scripts (temas, carrusel de fondos, capturas, grabación, menús…) y el tema de SDDM |
-| `.config/themes/` | Paletas de los 9 temas y enlaces a sus fondos |
+| `.config/themes/` | Paletas de los 10 temas y enlaces a sus fondos |
 | `Imágenes/Wallpapers/` | Fondos de pantalla (unos 100 MB) |
+| `.local/share/fonts/doto/`, `.config/fontconfig/` | Fuente Doto (licencia OFL) para la hora del tema Nothing |
 | `.config/waybar/` | Barra superior y sus scripts (clima, música, visualizador, calendario) |
 | `.config/swaync/` | Centro de notificaciones |
 | `.config/alacritty/`, `.config/fish/`, `.config/nvim/`, `.config/btop/` | Terminal, shell, Neovim (NvChad) y btop |

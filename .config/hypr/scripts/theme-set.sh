@@ -16,7 +16,9 @@ ln -sfn "$THEMES/$theme" "$THEMES/current"
 
 # Color de contraste (si el tema no lo define, se usa el acento)
 pop="${pop:-$accent}"
-if [[ "$mode" == light ]]; then pop_fg="$fg"; else pop_fg="$bg"; fi
+if [[ -z "${pop_fg:-}" ]]; then
+  if [[ "$mode" == light ]]; then pop_fg="$fg"; else pop_fg="$bg"; fi
+fi
 
 # Colores en formato rgb para los CSS con transparencia
 rgb() { printf '%d, %d, %d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
@@ -56,6 +58,8 @@ cat > "$HOME/.config/waybar/theme.css" <<EOF
 @define-color pop     #$pop;
 @define-color pop_fg  #$pop_fg;
 EOF
+# Letra propia para la hora, si el tema la define
+[[ -z "${clock_css:-}" ]] || echo "#clock { $clock_css }" >> "$HOME/.config/waybar/theme.css"
 
 ############################
 # Alacritty

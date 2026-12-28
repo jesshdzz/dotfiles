@@ -55,6 +55,7 @@ cat > "$HOME/.config/hypr/hyprlock-theme.conf" <<EOF
 \$accent2 = rgba(${accent2}ee)
 \$fail = rgba(${red}ee)
 \$pop = rgba(${pop:-$accent}ee)
+\$clock_font = ${lock_font:-Adwaita Sans ExtraLight}
 EOF
 
 ############################

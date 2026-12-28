@@ -68,6 +68,7 @@ def read_themes():
                   re.findall(r'(\w+)=(?:"([^"]*)"|(\S+))', (folder / "colors").read_text())}
         images = [p.resolve() for p in sorted((folder / "backgrounds").iterdir()) if p.suffix.lower() in TYPES and p.exists()]
         colors.setdefault("pop", colors["accent"])
+        colors.setdefault("pop_fg", colors["fg" if colors["mode"] == "light" else "bg"])
         themes[folder.name] = (colors, images)
     return current, themes
 
@@ -149,7 +150,7 @@ class Carousel:
         palettes = "".join(
             f".card.selected.theme-{theme} {{ border-color: #{c['pop']}; }}\n"
             f".chip.theme-{theme} {{ background-color: #{c['bg']}; color: #{c['fg']}; border-color: alpha(#{c['pop']}, 0.55); }}\n"
-            f".theme-{theme} .badge {{ background: #{c['pop']}; color: #{c['fg'] if c['mode'] == 'light' else c['bg']}; }}\n"
+            f".theme-{theme} .badge {{ background: #{c['pop']}; color: #{c['pop_fg']}; }}\n"
             + "".join(f".theme-{theme} .dot-{key} {{ background-color: #{c[key]}; }}\n" for key in DOTS)
             for theme, (c, _) in self.themes.items())
         self.provider.load_from_string(CSS + palettes)
