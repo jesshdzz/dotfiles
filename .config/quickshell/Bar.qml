@@ -18,12 +18,13 @@ PanelWindow {
     // Lo que toca mostrar aquí: un panel abierto o la notificación que acaba de llegar
     readonly property string panel: Panels.screen === modelData.name ? Panels.open : ""
     readonly property bool notice: Notices.current !== null && panel !== "avisos" && Panels.open !== "avisos" && (Hyprland.focusedMonitor?.name ?? "") === modelData.name
+    readonly property bool osd: Osd.kind !== "" && Osd.screen === modelData.name && panel === ""
     readonly property bool busy: center.busy || right.busy
     readonly property bool covered: window?.wayland?.fullscreen ?? false   // un video o un juego a pantalla completa
     readonly property bool resting: shown && !covered
 
     screen: modelData
-    visible: shown || busy || panel !== "" || notice
+    visible: shown || busy || panel !== "" || notice || osd
     anchors { top: true; left: true; right: true }
     implicitHeight: 760                  // siempre del alto del panel más grande: si cambia al abrir, la barra parpadea. Fuera de «mask» los clics pasan de largo
     exclusiveZone: shown ? top + 36 : 0
@@ -82,7 +83,7 @@ PanelWindow {
                     required property int modelData
                     readonly property bool current: bar.monitor?.activeWorkspace?.id === modelData
                     readonly property HyprlandWorkspace workspace: Hyprland.workspaces.values.find(w => w.id === modelData) ?? null
-                    property string tip: "Workspace " + modelData
+                    property string tip: "Workspace " + modelData + ", clic derecho: mapa"
                     property string keys: "SUPER + " + modelData % 10
                     height: parent.height
                     width: mark.width + 8
@@ -101,12 +102,13 @@ PanelWindow {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onContainsMouseChanged: tooltip.hover(ws, containsMouse)
-                        onClicked: Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = ${ws.modelData} })` : `workspace ${ws.modelData}`)
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: event => event.button === Qt.RightButton ? bar.toggle("mapa") : Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = ${ws.modelData} })` : `workspace ${ws.modelData}`)
                     }
                 }
             }
         }
-        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, bar.panel === "avisos" ? 130 : 300); visible: !["temas", "fondos"].includes(bar.panel) }
+        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, bar.panel === "avisos" ? 130 : 300); visible: !["temas", "fondos", "mapa"].includes(bar.panel) }
     }
 
     // ── Centro ────────────────────────────────────────────────
@@ -117,7 +119,7 @@ PanelWindow {
         y: bar.top
         spacing: 4
         visible: bar.resting || busy
-        panel: ({ avisos: noticesPanel, temas: themesPanel, fondos: wallsPanel, apps: appsPanel, portapapeles: clipboardPanel, atajos: keysPanel })[bar.panel] ?? (bar.notice ? noticePopup : null)
+        panel: ({ avisos: noticesPanel, temas: themesPanel, fondos: wallsPanel, apps: appsPanel, portapapeles: clipboardPanel, atajos: keysPanel, mapa: mapPanel })[bar.panel] ?? (bar.osd ? osdPanel : bar.notice ? noticePopup : null)
 
         BarButton {   // música: solo si hay algo sonando o en pausa
             id: music
@@ -174,6 +176,8 @@ PanelWindow {
     Component { id: appsPanel; AppsPanel {} }
     Component { id: clipboardPanel; ClipboardPanel {} }
     Component { id: keysPanel; KeysPanel {} }
+    Component { id: mapPanel; MapPanel {} }
+    Component { id: osdPanel; OsdPanel {} }
     Component { id: sessionPanel; SessionPanel { host: bar } }
     Component { id: capturePanel; CapturePanel { host: bar } }
     Component { id: settingsPanel; SettingsPanel { host: bar } }
@@ -250,8 +254,8 @@ PanelWindow {
             readonly property PwNodeAudio audio: Pipewire.defaultAudioSink?.audio ?? null
             icon: !audio || audio.muted ? "muted" : audio.volume < 0.5 ? "quiet" : "volume"
             tip: !audio ? "Sin salida de audio" : (audio.muted ? "Silenciado" : `Volumen ${Math.round(audio.volume * 100)} %`) + ", clic: mezclador"; keys: "SUPER + CTRL + A"
-            onClicked: bar.tui("audio", "wiremix"); onRightClicked: bar.run("swayosd-client", "--output-volume", "mute-toggle")
-            onScrolled: up => bar.run("swayosd-client", "--output-volume", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
+            onClicked: bar.tui("audio", "wiremix"); onRightClicked: bar.script("volume.sh", "mute")
+            onScrolled: up => bar.script("volume.sh", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
             folded: !right.spread && on.length === 0

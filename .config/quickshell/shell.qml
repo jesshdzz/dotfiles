@@ -20,6 +20,7 @@ ShellRoot {
         function alternar(): void { root.shown = !root.shown }
         function grabando(): void { SystemInfo.checkRecording() }
         function panel(nombre: string): void { Panels.toggle(nombre) }
+        function indicador(tipo: string, valor: int): void { Osd.show(tipo, valor) }
         function silencio(): void { Notices.silent = !Notices.silent }
     }
 }

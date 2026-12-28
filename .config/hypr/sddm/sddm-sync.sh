@@ -1,43 +1,15 @@
 #!/usr/bin/env bash
-# Sincroniza el tema de SDDM (pantalla de inicio de sesión) con el tema actual de Hyprland.
-#   sddm-sync.sh          → genera colores + fondo e instala (pide contraseña de sudo)
-#   sddm-sync.sh preview  → solo genera y lo muestra en una ventana de prueba
+# Pantalla de inicio de sesión (SDDM), a juego con el bloqueo. Es igual con todos los temas: basta instalarla una vez.
+#   sddm-sync.sh          → la instala (pide contraseña de sudo)
+#   sddm-sync.sh preview  → la muestra en una ventana por monitor; se cierra con SUPER + W
 set -euo pipefail
+src="$HOME/.config/hypr/sddm/titulo"
 
-SRC="$HOME/.config/hypr/sddm/hypr-glass"
-THEMES="$HOME/.config/themes"
-# shellcheck disable=SC1091
-source "$THEMES/current/colors"
+[[ "${1:-}" == preview ]] && exec sddm-greeter-qt6 --test-mode --theme "$src"
 
-# Fondo: el actual del tema (SDDM no puede leer tu carpeta personal, por eso se copia)
-rm -f "$SRC"/background.*
-bgfile=""
-if [[ -e "$THEMES/current-background" ]]; then
-  real=$(readlink -f "$THEMES/current-background")
-  ext="${real##*.}"
-  cp "$real" "$SRC/background.$ext"
-  bgfile="background.$ext"
-fi
-
-cat > "$SRC/theme.conf" <<CONF
-# Generado por sddm-sync.sh · tema: $name
-[General]
-background=$bgfile
-bg=#$bg
-fg=#$fg
-dim=#$dim
-accent=#$accent
-accent2=#$accent2
-red=#$red
-pop=#${pop:-$accent}
-CONF
-
-if [[ "${1:-}" == preview ]]; then
-  exec sddm-greeter-qt6 --test-mode --theme "$SRC"
-fi
-
-sudo rm -rf /usr/share/sddm/themes/hypr-glass
-sudo cp -r "$SRC" /usr/share/sddm/themes/hypr-glass
+sudo rm -rf /usr/share/sddm/themes/titulo
+sudo cp -r --no-preserve=ownership "$src" /usr/share/sddm/themes/titulo
 sudo mkdir -p /etc/sddm.conf.d
-printf '[Theme]\nCurrent=hypr-glass\nCursorTheme=capitaine-cursors\n' | sudo tee /etc/sddm.conf.d/10-theme.conf >/dev/null
-echo "Tema de SDDM actualizado ($name). Se verá al cerrar sesión o al reiniciar."
+printf '[Theme]\nCurrent=titulo\nCursorTheme=capitaine-cursors\n' | sudo tee /etc/sddm.conf.d/10-theme.conf >/dev/null
+echo "Lista. Se verá al cerrar sesión o al reiniciar."
+[[ -d /usr/share/sddm/themes/hypr-glass ]] && echo "Para volver a la anterior: sudo sed -i 's/titulo/hypr-glass/' /etc/sddm.conf.d/10-theme.conf"

@@ -4,7 +4,8 @@ Un escritorio que toma sus colores del fondo de pantalla: barra de pastillas que
 
 | Atajo | Qué abre |
 |---|---|
-| `SUPER + ESPACIO` | Aplicaciones |
+| `SUPER + ESPACIO` | Buscar aplicaciones, ventanas y acciones, o calcular |
+| `SUPER + D` | Mapa de workspaces: arrastra ventanas entre ellos |
 | `SUPER + N` | Avisos, calendario, clima y música |
 | `SUPER + A` | Ajustes rápidos y estado del equipo |
 | `SUPER + CTRL + SHIFT + ESPACIO` | Temas y sus fondos |

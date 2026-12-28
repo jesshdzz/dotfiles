@@ -7,7 +7,7 @@ FocusScope {
     id: root
     property string hint: "Buscar"
     property string empty: "Nada coincide"
-    property var find: text => []        // filas: { id, name, detail, image, keys }
+    property var find: text => []        // filas: { id, name, detail, image (ruta) o icon (de Icon.qml), keys }
     property int rowHeight: 54
     property int visibleRows: 7
     signal chosen(var row)
@@ -60,8 +60,9 @@ FocusScope {
             required property int index
             width: ListView.view.width; height: root.rowHeight
             IconImage { id: logo; x: 12; visible: row.modelData.image !== undefined; anchors.verticalCenter: parent.verticalCenter; implicitSize: 32; source: row.modelData.image ?? "" }
+            Icon { id: symbol; x: 16; visible: name; anchors.verticalCenter: parent.verticalCenter; name: row.modelData.icon ?? ""; size: 24; color: Theme.pop }
             Column {
-                anchors { left: parent.left; leftMargin: logo.visible ? 58 : 14; right: keys.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; leftMargin: logo.visible || symbol.visible ? 58 : 14; right: keys.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 spacing: 1
                 Label { width: parent.width; text: row.modelData.name; textFormat: Text.PlainText; elide: Text.ElideRight; font { pixelSize: 15; features: ({}) } }
                 Label { width: parent.width; visible: text; text: row.modelData.detail ?? ""; textFormat: Text.PlainText; elide: Text.ElideRight; font { pixelSize: 12; weight: Font.Normal; features: ({}) } color: Theme.dim }
@@ -71,7 +72,7 @@ FocusScope {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onPositionChanged: list.currentIndex = row.index   // solo al mover el ratón: si no, robaría la selección al abrir
+                onPositionChanged: event => { if (Panels.moved(this, event)) list.currentIndex = row.index }
                 onClicked: root.chosen(row.modelData)
             }
         }

@@ -3,7 +3,8 @@
 show() { if [[ "${1:-}" == lista ]]; then cat; else fuzzel --dmenu --namespace keybinds --prompt "󰌌  " --width 60 --lines 20 >/dev/null; fi; }
 show "$@" <<'LIST'
 SUPER + ENTER          Terminal
-SUPER + SPACE          Lanzador de apps
+SUPER + SPACE          Buscar aplicaciones, ventanas y acciones, o calcular
+SUPER + D              Mapa de workspaces
 SUPER + B              Navegador
 SUPER + E              Archivos
 SUPER + SHIFT + E      VS Code

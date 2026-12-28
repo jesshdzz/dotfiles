@@ -1,9 +1,7 @@
-// Lanzador de aplicaciones
-import Quickshell
-
+// Buscador: aplicaciones, ventanas, acciones y cuentas
 ListPanel {
-    hint: "Buscar aplicaciones"
-    empty: "Ninguna aplicación se llama así"
-    find: text => Apps.search(text).map(app => ({ app, name: app.name, detail: app.comment || app.genericName, image: Quickshell.iconPath(app.icon, "application-x-executable") }))
-    onChosen: row => Apps.launch(row.app)
+    hint: "Buscar o calcular"
+    empty: "No encontré nada con ese nombre"
+    find: text => Apps.search(text)
+    onChosen: row => row.run()
 }

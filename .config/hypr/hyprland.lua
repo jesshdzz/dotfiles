@@ -16,7 +16,7 @@ local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 -- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "282828", fg = "ebdbb2", accent = "d79921", accent2 = "83a598", inactive = "504945", pop = "fe8019", light = false }
+local c = { bg = "2d353b", fg = "d3c6aa", accent = "a7c080", accent2 = "83c092", inactive = "475258", pop = "e69875", light = false }
 -- THEME-END
 
 ------------------
@@ -58,7 +58,6 @@ hl.on("hyprland.start", function()
     -- Se les pasa el entorno para que las apps abiertas desde la barra hereden cursor, Qt, etc.
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_TYPE XDG_SESSION_DESKTOP XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_SIZE QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_WAYLAND_DISABLE_WINDOWDECORATION ELECTRON_OZONE_PLATFORM_HINT MOZ_ENABLE_WAYLAND SSH_AUTH_SOCK")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("systemctl --user start swayosd")
     hl.exec_cmd(scripts .. "/theme-bg.sh restore")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("wl-paste --watch cliphist store")
@@ -198,6 +197,7 @@ local function run(cmd) return hl.dsp.exec_cmd(cmd) end
 -- Aplicaciones
 bind(mod .. " + RETURN",         run(terminal))
 bind(mod .. " + SPACE",          run(menu))
+bind(mod .. " + D",              run(scripts .. "/barra.sh mapa"))      -- mapa de workspaces
 bind(mod .. " + B",              run(browser))
 bind(mod .. " + E",              run(fileManager))
 bind(mod .. " + SHIFT + E",      run(editor))
@@ -293,10 +293,10 @@ bind("PRINT",                    run(scripts .. "/screenshot.sh region"))   -- t
 bind(mod .. " + ALT + C",        run(scripts .. "/screenrecord.sh region")) -- el mismo atajo la detiene
 
 -- Volumen y brillo (con indicador en pantalla de SwayOSD)
-bind("XF86AudioRaiseVolume",  run("swayosd-client --output-volume raise"),       { locked = true, repeating = true })
-bind("XF86AudioLowerVolume",  run("swayosd-client --output-volume lower"),       { locked = true, repeating = true })
-bind("XF86AudioMute",         run("swayosd-client --output-volume mute-toggle"), { locked = true })
-bind("XF86AudioMicMute",      run("swayosd-client --input-volume mute-toggle"),  { locked = true })
+bind("XF86AudioRaiseVolume",  run(scripts .. "/volume.sh raise"),       { locked = true, repeating = true })
+bind("XF86AudioLowerVolume",  run(scripts .. "/volume.sh lower"),       { locked = true, repeating = true })
+bind("XF86AudioMute",         run(scripts .. "/volume.sh mute"), { locked = true })
+bind("XF86AudioMicMute",      run(scripts .. "/volume.sh mic"),  { locked = true })
 bind("XF86MonBrightnessUp",   run(scripts .. "/brightness.sh raise"),          { locked = true, repeating = true })
 bind("XF86MonBrightnessDown", run(scripts .. "/brightness.sh lower"),          { locked = true, repeating = true })
 

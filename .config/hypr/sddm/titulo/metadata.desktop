@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=Tarjeta de título
+Description=A juego con la pantalla de bloqueo: tarjeta de título de Evangelion
+Author=jess
+Type=sddm-theme
+Version=2.0
+MainScript=Main.qml
+QtVersion=6

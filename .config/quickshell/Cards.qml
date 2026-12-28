@@ -47,7 +47,7 @@ FocusScope {
                 readonly property color ink: selected || asking ? Theme.onPop : modelData.color ?? Theme.fg
                 Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 26; name: card.modelData.icon; size: 32; color: card.ink }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: card.asking ? "¿Seguro?" : card.modelData.text; color: card.ink }
-                MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: if (root.index !== card.index) root.index = card.index; onClicked: root.choose(card.index) }
+                MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: event => { if (Panels.moved(this, event) && root.index !== card.index) root.index = card.index } onClicked: root.choose(card.index) }
             }
         }
     }
