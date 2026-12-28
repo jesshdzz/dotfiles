@@ -3,10 +3,11 @@
 #   screenrecord.sh region   → eliges una zona con el ratón   (SUPER + ALT + C)
 #   screenrecord.sh window   → la zona que ocupa una ventana (no la sigue si se mueve)
 #   screenrecord.sh output   → un monitor completo
-#   screenrecord.sh status   → texto para Waybar
+#   screenrecord.sh status   → texto para la barra
 dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Vídeos")/Grabaciones"
 state="${XDG_RUNTIME_DIR:-/tmp}/screenrecord"
 
+tell_bar() { pkill -RTMIN+9 -x waybar; qs ipc call barra grabando >/dev/null 2>&1; }   # la que esté puesta
 running() { pgrep -x gpu-screen-reco >/dev/null || pgrep -f '^gpu-screen-recorder' >/dev/null; }
 
 if [[ "${1:-}" == status ]]; then
@@ -22,7 +23,7 @@ fi
 if running; then
   pkill -SIGINT -f '^gpu-screen-recorder'
   file=$(cat "$state" 2>/dev/null); rm -f "$state"
-  pkill -RTMIN+9 -x waybar
+  tell_bar
   sleep 1
   action=$(notify-send -A open=Abrir -A folder="Abrir carpeta" "Grabación guardada" "$(basename "$file")")
   case "$action" in
@@ -54,4 +55,4 @@ if running; then
 else
   rm -f "$state"; notify-send -u critical "Grabación" "No se pudo iniciar la grabación"
 fi
-pkill -RTMIN+9 -x waybar
+tell_bar

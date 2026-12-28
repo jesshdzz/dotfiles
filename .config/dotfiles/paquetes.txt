@@ -50,6 +50,7 @@ chwd
 cliphist
 cpupower
 cryptsetup
+ddcutil
 device-mapper
 diffutils
 dmidecode
@@ -177,6 +178,7 @@ python-defusedxml
 python-packaging
 qt5-wayland
 qt6-wayland
+quickshell
 realtime-privileges
 rebuild-detector
 reflector

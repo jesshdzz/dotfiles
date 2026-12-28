@@ -1,0 +1,45 @@
+pragma Singleton
+// Colores del tema actual: los lee de themes/current-colors (lo escribe theme-set.sh) y cambia poco a poco al nuevo.
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string scripts: home + "/.config/hypr/scripts"
+    property var palette: ({})
+
+    property color bg: hex("bg", "1a1b26")
+    property color fg: hex("fg", "c0caf5")
+    property color dim: hex("dim", "8f97c0")
+    property color pop: hex("pop", "ff9e64")
+    property color red: hex("red", "f7768e")
+    // Más transparente que la terminal, pero siguiendo lo que el tema necesita para leerse (theme-colors.py)
+    readonly property color glass: Qt.alpha(bg, Number(palette.opacity ?? 0.84) - 0.1)
+    readonly property color faint: Qt.alpha(fg, 0.13)
+    Behavior on bg { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
+    Behavior on fg { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
+    Behavior on dim { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
+    Behavior on pop { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
+
+    readonly property string font: "Adwaita Sans"
+    // El tema Nothing trae su propia letra para la hora
+    readonly property bool dots: (palette.lock_font ?? "").startsWith("Doto")
+    // Arranca al instante y frena despacio, como las ventanas (hyprland.lua, curva «silk»)
+    readonly property var silk: [0.16, 1, 0.3, 1, 1, 1]
+
+    function hex(key, fallback) { return "#" + (palette[key] ?? fallback) }
+
+    FileView {
+        path: root.home + "/.config/themes/current-colors"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const found = {}, pair = /\b(\w+)=(?:"([^"]*)"|'([^']*)'|(\S+))/g
+            for (let m; (m = pair.exec(text())) !== null;) found[m[1]] = m[2] ?? m[3] ?? m[4]
+            if (found.bg && found.fg) root.palette = found
+        }
+    }
+}

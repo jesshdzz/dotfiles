@@ -37,6 +37,9 @@ SUPER + N              Centro de notificaciones
 SUPER + CTRL + N       No molestar
 SUPER + CTRL + L       Bloquear
 SUPER + CTRL + V       Portapapeles
+SUPER + CTRL + W       Wi-Fi
+SUPER + CTRL + B       Bluetooth
+SUPER + CTRL + A       Mezclador de audio
 SUPER + SHIFT + SPACE  Ocultar barra
 SUPER + SHIFT + R      Recargar config
 SUPER + CTRL + SHIFT + SPACE  Selector de temas

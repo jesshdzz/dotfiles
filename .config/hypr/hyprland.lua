@@ -16,7 +16,7 @@ local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 -- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "041419", fg = "eaf0f1", accent = "9fcdd9", accent2 = "c3dde3", inactive = "2e4145", pop = "d3ce89", light = false }
+local c = { bg = "222436", fg = "c8d3f5", accent = "82aaff", accent2 = "c099ff", inactive = "3b4261", pop = "ff966c", light = false }
 -- THEME-END
 
 ------------------
@@ -228,7 +228,10 @@ web("L", "https://classroom.google.com")     -- Classroom
 bind(mod .. " + ESCAPE",         run(scripts .. "/power-menu.sh"))
 bind(mod .. " + CTRL + L",       run("loginctl lock-session"))
 bind(mod .. " + ALT + L",        run("loginctl lock-session"))
-bind(mod .. " + SHIFT + SPACE",  run("pkill -SIGUSR1 waybar"))          -- mostrar/ocultar barra
+bind(mod .. " + SHIFT + SPACE",  run(scripts .. "/barra.sh ocultar"))    -- mostrar/ocultar barra
+bind(mod .. " + CTRL + W",       run(scripts .. "/tui-toggle.sh wifi nmtui"))          -- Wi-Fi
+bind(mod .. " + CTRL + B",       run(scripts .. "/tui-toggle.sh bluetooth bluetui"))   -- Bluetooth
+bind(mod .. " + CTRL + A",       run(scripts .. "/tui-toggle.sh audio wiremix"))       -- mezclador de audio
 bind(mod .. " + CTRL + V",       run(scripts .. "/clipboard.sh"))       -- historial del portapapeles
 bind(mod .. " + SHIFT + R",      hl.dsp.reload_config())
 bind(mod .. " + K",              run(scripts .. "/keybinds.sh"))        -- ver atajos
@@ -370,6 +373,7 @@ local function layer(name, ns, anim, extra)
     hl.layer_rule(spec)
 end
 layer("waybar",        "^waybar$",        "slide top",   { ignore_alpha = 0.6 })  -- desenfoque solo dentro de las cápsulas
+layer("barra",         "^barra$",         "fade",        { ignore_alpha = 0.3 })  -- Quickshell: el desenfoque sigue la forma de cada pastilla
 layer("launcher",      "^launcher$",      "popin 85%",   { dim_around = true })  -- SUPER + SPACE
 layer("power-menu",    "^power-menu$",    "slide top",   { dim_around = true })  -- SUPER + ESC
 layer("theme-menu",    "^theme-menu$",    "slide left",  { dim_around = true })  -- SUPER + CTRL + SHIFT + SPACE

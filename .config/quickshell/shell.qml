@@ -1,0 +1,22 @@
+//@ pragma UseQApplication
+// Barra de pastillas. La inicia quickshell.service; barra.sh cambia entre esta y Waybar.
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+ShellRoot {
+    id: root
+    property bool shown: true
+
+    Variants {
+        model: Quickshell.screens
+        Bar { shown: root.shown }
+    }
+
+    // Desde los atajos y scripts: qs ipc call barra <función>
+    IpcHandler {
+        target: "barra"
+        function alternar(): void { root.shown = !root.shown }
+        function grabando(): void { SystemInfo.checkRecording() }
+    }
+}
