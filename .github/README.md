@@ -18,10 +18,10 @@ dots restore <archivo>      # deshacer cambios de un archivo
 
 | Carpeta | Qué es |
 |---|---|
-| `.config/hypr/` | Hyprland (Lua), hyprlock, hypridle, scripts (temas, capturas, grabación, menús…) y el tema de SDDM |
+| `.config/hypr/` | Hyprland (Lua), hyprlock, hypridle, scripts (temas, carrusel de fondos, capturas, grabación, menús…) y el tema de SDDM |
 | `.config/themes/` | Paletas de los 9 temas y enlaces a sus fondos |
 | `Imágenes/Wallpapers/` | Fondos de pantalla (unos 100 MB) |
-| `.config/waybar/` | Barra superior y sus scripts (clima, visualizador) |
+| `.config/waybar/` | Barra superior y sus scripts (clima, música, visualizador, calendario) |
 | `.config/swaync/` | Centro de notificaciones |
 | `.config/alacritty/`, `.config/fish/`, `.config/nvim/`, `.config/btop/` | Terminal, shell, Neovim (NvChad) y btop |
 | `.config/systemd/user/` | Servicios de la sesión (barra, notificaciones, reposo, luz nocturna y OSD): se reinician si fallan |

@@ -2,6 +2,7 @@
 # Fondos del tema actual:
 #   theme-bg.sh first    → primer fondo del tema (al cambiar de tema)
 #   theme-bg.sh next     → siguiente fondo del tema (SUPER + CTRL + SPACE)
+#   theme-bg.sh set <imagen> → una imagen concreta (wallpaper-carousel.py)
 #   theme-bg.sh restore  → vuelve a poner el fondo guardado (al iniciar sesión)
 # Para añadir fondos, copia imágenes a ~/.config/themes/<tema>/backgrounds/
 set -uo pipefail
@@ -24,6 +25,9 @@ case "${1:-restore}" in
       fi
     done
     pick="${pick:-${bgs[0]:-}}" ;;
+  set)
+    [[ -f "${2:-}" ]] || { echo "Uso: theme-bg.sh set <imagen>" >&2; exit 1; }
+    pick="$2" ;;
   restore)
     [[ -e "$link" ]] && pick=$(readlink -f "$link") || pick="${bgs[0]:-}" ;;
 esac
@@ -66,7 +70,7 @@ fi
 #   inicio de sesión → fundido suave
 case "${1:-restore}" in
   first) trans=(--transition-type grow --transition-pos center --transition-duration 1.4) ;;
-  next)
+  next|set)
     case $((RANDOM % 3)) in
       0) trans=(--transition-type wipe --transition-angle 30 --transition-duration 1.2) ;;
       1) trans=(--transition-type wave --transition-angle 30 --transition-wave 30,30 --transition-duration 1.4) ;;

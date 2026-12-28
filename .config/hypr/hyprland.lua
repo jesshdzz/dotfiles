@@ -42,6 +42,7 @@ hl.env("XCURSOR_THEME", "capitaine-cursors")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "gtk3") -- Qt toma los colores del tema desde GTK (gtk.css)
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
@@ -55,13 +56,16 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 hl.on("hyprland.start", function()
     -- waybar, swaync, hypridle y hyprsunset son servicios habilitados de systemd (se reinician si fallan).
     -- Se les pasa el entorno para que las apps abiertas desde la barra hereden cursor, Qt, etc.
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_TYPE XDG_SESSION_DESKTOP XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_SIZE QT_QPA_PLATFORM QT_WAYLAND_DISABLE_WINDOWDECORATION ELECTRON_OZONE_PLATFORM_HINT MOZ_ENABLE_WAYLAND SSH_AUTH_SOCK")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_TYPE XDG_SESSION_DESKTOP XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_SIZE QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_WAYLAND_DISABLE_WINDOWDECORATION ELECTRON_OZONE_PLATFORM_HINT MOZ_ENABLE_WAYLAND SSH_AUTH_SOCK")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("systemctl --user start swayosd")
     hl.exec_cmd(scripts .. "/theme-bg.sh restore")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd(scripts .. "/battery-notify.sh")
+    -- Paneles que quedan cargados para abrirse al instante
+    hl.exec_cmd(scripts .. "/wallpaper-carousel.py --hidden")
+    hl.exec_cmd(os.getenv("HOME") .. "/.config/waybar/scripts/calendar.py --hidden")
 end)
 
 ---------------------
@@ -232,6 +236,7 @@ bind(mod .. " + N",              run("swaync-client -t -sw"))              -- ce
 bind(mod .. " + CTRL + N",       run("swaync-client -d -sw"))              -- no molestar
 bind(mod .. " + CTRL + SHIFT + SPACE", run(scripts .. "/theme-menu.sh")) -- selector de temas
 bind(mod .. " + CTRL + SPACE",   run(scripts .. "/theme-bg.sh next"))   -- siguiente fondo
+bind(mod .. " + ALT + SPACE",    run("busctl --user call local.hypr.WallpaperCarousel /local/hypr/WallpaperCarousel org.freedesktop.Application Activate 'a{sv}' 0 || " .. scripts .. "/wallpaper-carousel.py")) -- elegir fondo (ya está cargado; si no, se inicia)
 
 -- Ventanas
 bind(mod .. " + W",              hl.dsp.window.close())
@@ -291,8 +296,8 @@ bind("XF86AudioRaiseVolume",  run("swayosd-client --output-volume raise"),      
 bind("XF86AudioLowerVolume",  run("swayosd-client --output-volume lower"),       { locked = true, repeating = true })
 bind("XF86AudioMute",         run("swayosd-client --output-volume mute-toggle"), { locked = true })
 bind("XF86AudioMicMute",      run("swayosd-client --input-volume mute-toggle"),  { locked = true })
-bind("XF86MonBrightnessUp",   run("swayosd-client --brightness raise"),          { locked = true, repeating = true })
-bind("XF86MonBrightnessDown", run("swayosd-client --brightness lower"),          { locked = true, repeating = true })
+bind("XF86MonBrightnessUp",   run(scripts .. "/brightness.sh raise"),          { locked = true, repeating = true })
+bind("XF86MonBrightnessDown", run(scripts .. "/brightness.sh lower"),          { locked = true, repeating = true })
 
 -- Multimedia
 bind("XF86AudioNext",  run("playerctl next"),       { locked = true })
@@ -372,6 +377,8 @@ layer("clipboard",     "^clipboard$",     "popin 90%",   { dim_around = true }) 
 layer("capture-menu",  "^capture-menu$",  "slide top",   { dim_around = true })  -- SUPER + C
 layer("keybinds",      "^keybinds$",      "fade",        { dim_around = true })  -- SUPER + K
 layer("swaync-cc",     "^swaync-control-center$",     "slide right", { ignore_alpha = 0.6 })  -- SUPER + N
+layer("calendar",      "^calendar$",      "slide top",   { ignore_alpha = 0.6 })  -- clic en la hora de la barra
+layer("wallpapers",    "^wallpaper-carousel$", "fade")  -- SUPER + ALT + SPACE
 layer("swaync-popups", "^swaync-notification-window$", "slide right", { ignore_alpha = 0.6 })
 layer("swayosd",       "^swayosd$",       "popin 90%")
 -- Selector de capturas: sin animación, para que su velo no salga en la imagen

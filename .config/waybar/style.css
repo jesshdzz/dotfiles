@@ -21,7 +21,7 @@ tooltip {
 tooltip label { color: @fg; padding: 4px; }
 
 /* ── Cápsula base para todos los módulos ─────────────────── */
-#custom-logo, #workspaces, #window, #clock, #custom-weather, #mpris, #custom-cava, #custom-recording,
+#custom-logo, #workspaces, #window, #clock, #custom-weather, #custom-media, #custom-cava, #custom-recording,
 #extras, #hardware, #controls, #battery, #power {
   background: alpha(@bg, 0.88);
   border-radius: 12px;
@@ -29,7 +29,7 @@ tooltip label { color: @fg; padding: 4px; }
   transition: all 0.25s ease;
 }
 
-#clock:hover, #custom-weather:hover, #mpris:hover, #battery:hover {
+#clock:hover, #custom-weather:hover, #custom-media:hover, #battery:hover {
   background: alpha(@surface, 0.95);
 }
 
@@ -88,8 +88,8 @@ window#waybar.empty #window { background: transparent; box-shadow: none; }
 /* ── Centro ──────────────────────────────────────────────── */
 #clock          { color: @accent; }
 #custom-weather { color: @yellow; }
-#mpris          { color: @green; }
-#mpris.paused   { color: @dim; }
+#custom-media          { color: @green; }
+#custom-media.paused   { color: @dim; }
 
 /* ── Derecha: cada dato con su color ─────────────────────── */
 #idle_inhibitor       { color: @dim; }

@@ -41,6 +41,7 @@ SUPER + SHIFT + SPACE  Ocultar barra
 SUPER + SHIFT + R      Recargar config
 SUPER + CTRL + SHIFT + SPACE  Selector de temas
 SUPER + CTRL + SPACE   Siguiente fondo
+SUPER + ALT + SPACE    Elegir fondo (carrusel)
 SUPER + C              Menú de captura y grabación
 SUPER + CTRL + C       Captura de región (también IMPR)
 SUPER + ALT + C        Grabar región (otra vez: detener)

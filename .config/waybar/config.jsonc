@@ -11,7 +11,7 @@
   "reload_style_on_change": true,
 
   "modules-left": ["custom/logo", "hyprland/workspaces", "hyprland/window"],
-  "modules-center": ["clock", "custom/weather", "mpris", "custom/cava"],
+  "modules-center": ["clock", "custom/weather", "custom/media", "custom/cava"],
   "modules-right": [
     "custom/recording",
     "group/extras",
@@ -74,22 +74,10 @@
   "clock": {
     "format": "󰅐  {:%H:%M}",
     "format-alt": "󰃭  {:%A %d de %B}",
+    "format-alt-click": "click-right",
     "locale": "es_MX.UTF-8",
-    "tooltip-format": "<tt><small>{calendar}</small></tt>",
-    "calendar": {
-      "mode": "month",
-      "weeks-pos": "",
-      "on-scroll": 1,
-      "format": {
-        "months": "<b>{}</b>",
-        "weekdays": "<b>{}</b>",
-        "today": "<b><u>{}</u></b>"
-      }
-    },
-    "actions": {
-      "on-scroll-up": "shift_up",
-      "on-scroll-down": "shift_down"
-    }
+    "tooltip": false,
+    "on-click": "busctl --user call local.waybar.Calendar /local/waybar/Calendar org.freedesktop.Application Activate 'a{sv}' 0 || ~/.config/waybar/scripts/calendar.py"
   },
 
   "custom/weather": {
@@ -99,13 +87,9 @@
     "on-click": "xdg-open https://wttr.in"
   },
 
-  "mpris": {
-    "format": "{status_icon}  {dynamic}",
-    "format-paused": "{status_icon}  <i>{dynamic}</i>",
-    "dynamic-order": ["title", "artist"],
-    "dynamic-len": 30,
-    "status-icons": { "playing": "󰏤", "paused": "󰐊", "stopped": "󰓛" },
-    "tooltip-format": "{player}: {title} — {artist}",
+  "custom/media": {
+    "exec": "~/.config/waybar/scripts/media.sh",
+    "return-type": "json",
     "on-click": "playerctl play-pause",
     "on-scroll-up": "playerctl next",
     "on-scroll-down": "playerctl previous"

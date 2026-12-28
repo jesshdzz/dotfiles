@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Aplica un tema: theme-set.sh <tema>
+# Aplica un tema: theme-set.sh <tema> [fondo]   (sin fondo, el primero del tema)
 # Los temas viven en ~/.config/themes/<tema>/ (archivo «colors» + carpeta «backgrounds»).
 set -euo pipefail
 
@@ -284,7 +284,11 @@ fi
 ############################
 # Fondo + hyprlock
 ############################
-"$HOME/.config/hypr/scripts/theme-bg.sh" first
+if [[ -n "${2:-}" ]]; then
+  "$HOME/.config/hypr/scripts/theme-bg.sh" set "$2"
+else
+  "$HOME/.config/hypr/scripts/theme-bg.sh" first
+fi
 
 ############################
 # Apps externas (Neovim, VS Code, navegadores, Starship, cava, iconos)
