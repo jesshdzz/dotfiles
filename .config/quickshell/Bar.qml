@@ -68,7 +68,7 @@ PanelWindow {
 
         BarButton {
             icon: "arch"; tip: "Aplicaciones, clic derecho: temas"; keys: "SUPER + ESPACIO"
-            onClicked: bar.run("fuzzel"); onRightClicked: bar.script("theme-menu.sh"); onHovered: (b, inside) => tooltip.hover(b, inside)
+            onClicked: bar.run("fuzzel"); onRightClicked: bar.toggle("temas"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         Row {
             height: parent.height
@@ -106,7 +106,7 @@ PanelWindow {
                 }
             }
         }
-        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, bar.panel === "avisos" ? 130 : 300) }
+        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, bar.panel === "avisos" ? 130 : 300); visible: bar.panel !== "temas" }
     }
 
     // ── Centro ────────────────────────────────────────────────
@@ -117,7 +117,7 @@ PanelWindow {
         y: bar.top
         spacing: 4
         visible: bar.resting || busy
-        panel: bar.panel === "avisos" ? noticesPanel : bar.notice ? noticePopup : null
+        panel: bar.panel === "avisos" ? noticesPanel : bar.panel === "temas" ? themesPanel : bar.notice ? noticePopup : null
 
         BarButton {   // música: solo si hay algo sonando o en pausa
             id: music
@@ -169,6 +169,7 @@ PanelWindow {
     }
     function toggle(name) { Panels.toggle(name, modelData.name) }
     Component { id: noticesPanel; NoticesPanel { now: clock.date } }
+    Component { id: themesPanel; ThemesPanel {} }
     Component { id: settingsPanel; SettingsPanel { host: bar } }
     Component {
         id: noticePopup

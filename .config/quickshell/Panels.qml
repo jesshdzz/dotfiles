@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 
 Singleton {
-    property string open: ""      // "avisos" o "ajustes"
+    property string open: ""      // "avisos", "ajustes" o "temas"
     property string screen: ""
 
     function toggle(name, onScreen) {

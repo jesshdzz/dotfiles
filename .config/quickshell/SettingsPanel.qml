@@ -177,7 +177,7 @@ FocusScope {
                 spacing: (parent.width - 5 * 34) / 4
                 IconButton { icon: "camera"; onClicked: root.leave(Theme.scripts + "/capture-menu.sh") }
                 IconButton { icon: SystemInfo.recording ? "stop" : "record"; color: SystemInfo.recording ? Theme.red : Theme.fg; onClicked: root.leave(Theme.scripts + "/screenrecord.sh", "region") }
-                IconButton { icon: "palette"; onClicked: root.leave(Theme.scripts + "/theme-menu.sh") }
+                IconButton { icon: "palette"; onClicked: root.host.toggle("temas") }
                 IconButton { icon: "lock"; onClicked: root.leave("loginctl", "lock-session") }
                 IconButton { icon: "power"; onClicked: root.leave(Theme.scripts + "/power-menu.sh") }
             }

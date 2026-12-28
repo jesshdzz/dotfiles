@@ -237,7 +237,7 @@ bind(mod .. " + K",              run(scripts .. "/keybinds.sh"))        -- ver a
 bind(mod .. " + N",              run(scripts .. "/barra.sh avisos"))     -- notificaciones, calendario y música
 bind(mod .. " + A",              run(scripts .. "/barra.sh ajustes"))    -- volumen, brillo, conexiones y energía
 bind(mod .. " + CTRL + N",       run(scripts .. "/barra.sh silencio"))   -- no molestar
-bind(mod .. " + CTRL + SHIFT + SPACE", run(scripts .. "/theme-menu.sh")) -- selector de temas
+bind(mod .. " + CTRL + SHIFT + SPACE", run(scripts .. "/barra.sh temas")) -- selector de temas
 bind(mod .. " + CTRL + SPACE",   run(scripts .. "/theme-bg.sh next"))   -- siguiente fondo
 bind(mod .. " + ALT + SPACE",    run("busctl --user call local.hypr.WallpaperCarousel /local/hypr/WallpaperCarousel org.freedesktop.Application Activate 'a{sv}' 0 || " .. scripts .. "/wallpaper-carousel.py")) -- elegir fondo (ya está cargado; si no, se inicia)
 

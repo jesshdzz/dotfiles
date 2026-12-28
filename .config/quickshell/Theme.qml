@@ -8,7 +8,9 @@ Singleton {
     id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string scripts: home + "/.config/hypr/scripts"
-    property var palette: ({})
+    property var current: ({})
+    property var preview: null       // la del selector de temas, mientras se elige
+    readonly property var palette: preview ?? current
 
     property color bg: hex("bg", "1a1b26")
     property color fg: hex("fg", "c0caf5")
@@ -20,10 +22,10 @@ Singleton {
     readonly property color faint: Qt.alpha(fg, 0.13)
     readonly property color onPop: palette.pop_fg ? hex("pop_fg") : light ? fg : bg   // texto sobre el color de contraste
     readonly property bool light: palette.mode === "light"
-    Behavior on bg { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
-    Behavior on fg { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
-    Behavior on dim { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
-    Behavior on pop { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
+    Behavior on bg { ColorAnimation { duration: root.preview ? 350 : 1200; easing.type: Easing.InOutQuad } }
+    Behavior on fg { ColorAnimation { duration: root.preview ? 350 : 1200; easing.type: Easing.InOutQuad } }
+    Behavior on dim { ColorAnimation { duration: root.preview ? 350 : 1200; easing.type: Easing.InOutQuad } }
+    Behavior on pop { ColorAnimation { duration: root.preview ? 350 : 1200; easing.type: Easing.InOutQuad } }
 
     readonly property string font: "Rubik"
     // El tema Nothing trae su propia letra para la hora
@@ -31,6 +33,11 @@ Singleton {
     // Arranca al instante y frena despacio, como las ventanas (hyprland.lua, curva «silk»)
     readonly property var silk: [0.16, 1, 0.3, 1, 1, 1]
 
+    function parse(text) {   // formato de themes/<tema>/colors; si una clave se repite, vale la última
+        const found = {}, pair = /\b(\w+)=(?:"([^"]*)"|'([^']*)'|(\S+))/g
+        for (let m; (m = pair.exec(text)) !== null;) found[m[1]] = m[2] ?? m[3] ?? m[4]
+        return found
+    }
     function hex(key, fallback) { return "#" + (palette[key] ?? fallback) }
 
     FileView {
@@ -39,9 +46,8 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
-            const found = {}, pair = /\b(\w+)=(?:"([^"]*)"|'([^']*)'|(\S+))/g
-            for (let m; (m = pair.exec(text())) !== null;) found[m[1]] = m[2] ?? m[3] ?? m[4]
-            if (found.bg && found.fg) root.palette = found
+            const found = root.parse(text())
+            if (found.bg && found.fg) root.current = found
         }
     }
 }
