@@ -18,5 +18,7 @@ ShellRoot {
         target: "barra"
         function alternar(): void { root.shown = !root.shown }
         function grabando(): void { SystemInfo.checkRecording() }
+        function panel(nombre: string): void { Panels.toggle(nombre) }
+        function silencio(): void { Notices.silent = !Notices.silent }
     }
 }

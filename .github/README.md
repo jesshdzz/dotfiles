@@ -22,9 +22,9 @@ dots restore <archivo>      # deshacer cambios de un archivo
 | `.config/themes/` | Paletas de los 12 temas y enlaces a sus fondos. «Del fondo» saca la suya de la imagen (`theme-colors.py`) |
 | `Imágenes/Wallpapers/` | Fondos de pantalla (unos 100 MB) |
 | `.local/share/fonts/`, `.config/fontconfig/` | Rubik, la letra de la barra, y Doto, la de la hora del tema Nothing (ambas con licencia OFL) |
-| `.config/quickshell/` | Barra de pastillas. `barra.sh waybar` vuelve a la anterior; si Quickshell falla varias veces seguidas, vuelve sola |
+| `.config/quickshell/` | Barra de pastillas, paneles y notificaciones. `barra.sh waybar` vuelve a lo anterior; si Quickshell falla varias veces seguidas, vuelve solo |
 | `.config/waybar/` | Barra de respaldo y sus scripts (clima, música, visualizador, calendario) |
-| `.config/swaync/` | Centro de notificaciones |
+| `.config/swaync/` | Centro de notificaciones de respaldo |
 | `.config/alacritty/`, `.config/fish/`, `.config/nvim/`, `.config/btop/` | Terminal, shell, Neovim (NvChad) y btop |
 | `.config/systemd/user/` | Servicios de la sesión (barra, notificaciones, reposo, luz nocturna y OSD): se reinician si fallan |
 | `.config/dotfiles/` | Lista de paquetes (`paquetes.txt`) |

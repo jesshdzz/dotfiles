@@ -1,30 +1,40 @@
-// La barra de un monitor: tres pastillas y la etiqueta que explica cada icono
+// La barra de un monitor: tres pastillas, los paneles en que se transforman y la etiqueta que explica cada icono
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
-import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import Quickshell.Wayland
-import Quickshell.Widgets
 
 PanelWindow {
     id: bar
     required property ShellScreen modelData
     property bool shown: true
-    property bool drawer: false          // bandeja y pantalla encendida, tras la flecha
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property int top: 10
 
+    // Lo que toca mostrar aquí: un panel abierto o la notificación que acaba de llegar
+    readonly property string panel: Panels.screen === modelData.name ? Panels.open : ""
+    readonly property bool notice: Notices.current !== null && panel !== "avisos" && Panels.open !== "avisos" && (Hyprland.focusedMonitor?.name ?? "") === modelData.name
+    readonly property bool busy: center.busy || right.busy
+    readonly property bool covered: window?.wayland?.fullscreen ?? false   // un video o un juego a pantalla completa
+    readonly property bool resting: shown && !covered
+
     screen: modelData
-    visible: shown
+    visible: shown || busy || panel !== "" || notice
     anchors { top: true; left: true; right: true }
-    implicitHeight: 100                  // sobra espacio abajo para las etiquetas; los clics ahí pasan de largo
-    exclusiveZone: top + 36
+    implicitHeight: busy ? 760 : 100     // sobra espacio abajo para las etiquetas; los clics ahí pasan de largo
+    exclusiveZone: shown ? top + 36 : 0
     color: "transparent"
     WlrLayershell.namespace: "barra"
+    WlrLayershell.layer: busy ? WlrLayer.Overlay : WlrLayer.Top      // también sobre la pantalla completa
+    // Primero el teclado (para Esc) y un instante después la detección de clics fuera: al revés, Hyprland la suelta
+    WlrLayershell.keyboardFocus: panel ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    HyprlandFocusGrab { id: grab; windows: [bar]; onCleared: Panels.close() }
+    Timer { id: settle; interval: 150; onTriggered: grab.active = bar.panel !== "" }
+    onPanelChanged: { grab.active = false; if (panel) settle.restart() }
     mask: Region { item: left; Region { item: center } Region { item: right } }
 
     function run(...command) { Quickshell.execDetached(command) }
@@ -54,6 +64,7 @@ PanelWindow {
         id: left
         x: 12; y: bar.top
         spacing: 12
+        visible: bar.resting
 
         BarButton {
             icon: "arch"; tip: "Aplicaciones, clic derecho: temas"; keys: "SUPER + ESPACIO"
@@ -63,7 +74,7 @@ PanelWindow {
             height: parent.height
             Repeater {
                 // Los mismos de hyprland.lua: 1 en el portátil y del 2 al 10 en el externo. Sin externo, los que existan.
-                model: bar.screen.name === "HDMI-A-1" ? [2, 3, 4, 5, 6, 7, 8, 9, 10]
+                model: bar.modelData.name === "HDMI-A-1" ? [2, 3, 4, 5, 6, 7, 8, 9, 10]
                      : Quickshell.screens.length > 1 ? [1]
                      : [...new Set([1, 2, 3, 4, 5, ...Hyprland.workspaces.values.map(w => w.id).filter(i => i > 0)])].sort((a, b) => a - b)
                 Item {
@@ -95,15 +106,18 @@ PanelWindow {
                 }
             }
         }
-        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, 300) }
+        Label { height: parent.height; text: bar.title; elide: Text.ElideRight; width: Math.min(implicitWidth, bar.panel === "avisos" ? 130 : 300) }
     }
 
     // ── Centro ────────────────────────────────────────────────
     Pill {
         id: center
-        anchors.horizontalCenter: parent.horizontalCenter
+        // Centrada, pero sin pisar la pastilla derecha
+        x: Math.max(12, Math.min((bar.width - width) / 2, (right.visible ? right.x : bar.width) - 10 - width))
         y: bar.top
         spacing: 4
+        visible: bar.resting || busy
+        panel: bar.panel === "avisos" ? noticesPanel : bar.notice ? noticePopup : null
 
         BarButton {   // música: solo si hay algo sonando o en pausa
             id: music
@@ -131,7 +145,7 @@ PanelWindow {
         }
         BarButton {
             text: Qt.locale("es_MX").toString(clock.date, "dddd d 'de' MMMM")
-            tip: "Calendario"; onHovered: (b, inside) => tooltip.hover(b, inside); onClicked: bar.calendar()
+            tip: "Avisos y calendario"; keys: "SUPER + N"; onHovered: (b, inside) => tooltip.hover(b, inside); onClicked: bar.toggle("avisos")
         }
         Item {
             height: parent.height
@@ -144,16 +158,28 @@ PanelWindow {
                 font.pixelSize: Theme.dots ? 19 : 14
                 font.weight: Theme.dots ? Font.Black : Font.Medium
             }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.calendar() }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.toggle("avisos") }
         }
         BarButton {
             visible: Weather.temp !== ""
             icon: Weather.icon; text: Weather.temp
             tip: `${Weather.sky} en ${Weather.city}. ${Weather.details}`
-            onHovered: (b, inside) => tooltip.hover(b, inside); onClicked: bar.run("xdg-open", "https://wttr.in/" + Weather.city)
+            onHovered: (b, inside) => tooltip.hover(b, inside); onClicked: bar.toggle("avisos"); onRightClicked: bar.run("xdg-open", "https://wttr.in/" + Weather.city)
         }
     }
-    function calendar() { run("sh", "-c", "busctl --user call local.waybar.Calendar /local/waybar/Calendar org.freedesktop.Application Activate 'a{sv}' 0 || ~/.config/waybar/scripts/calendar.py") }
+    function toggle(name) { Panels.toggle(name, modelData.name) }
+    Component { id: noticesPanel; NoticesPanel { now: clock.date } }
+    Component { id: settingsPanel; SettingsPanel { host: bar } }
+    Component {
+        id: noticePopup
+        Item {
+            implicitWidth: 480
+            implicitHeight: item.implicitHeight + 32
+            property var kept: Notices.current        // se conserva mientras se cierra
+            Connections { target: Notices; function onCurrentChanged() { if (Notices.current) kept = Notices.current } }
+            NoticeItem { id: item; x: 20; y: 16; width: 440; popup: true; notice: kept }
+        }
+    }
 
     // ── Derecha ───────────────────────────────────────────────
     Pill {
@@ -162,6 +188,9 @@ PanelWindow {
         y: bar.top
         padding: 9
         spacing: 1
+        alignRight: true
+        visible: bar.resting || busy
+        panel: bar.panel === "ajustes" ? settingsPanel : null
 
         BarButton {
             visible: SystemInfo.recording !== ""
@@ -170,43 +199,8 @@ PanelWindow {
             onClicked: bar.script("screenrecord.sh"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
-            icon: "left"; rotation: bar.drawer ? 180 : 0
-            Behavior on rotation { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
-            tip: bar.drawer ? "Ocultar" : "Bandeja y pantalla encendida"
-            onClicked: bar.drawer = !bar.drawer; onHovered: (b, inside) => tooltip.hover(b, inside)
-        }
-        Row {
-            visible: bar.drawer
-            height: parent.height
-            spacing: 1
-            Repeater {
-                model: SystemTray.items
-                Item {
-                    id: tray
-                    required property SystemTrayItem modelData
-                    property string tip: modelData.tooltipTitle || modelData.title || modelData.id
-                    property string keys
-                    height: parent.height; width: 29
-                    IconImage { anchors.centerIn: parent; implicitSize: 16; source: tray.modelData.icon }
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onContainsMouseChanged: tooltip.hover(tray, containsMouse)
-                        onClicked: event => {
-                            const item = tray.modelData
-                            if (event.button === Qt.LeftButton && !item.onlyMenu) item.activate()
-                            else if (item.hasMenu) item.display(bar, tray.mapToItem(null, 0, 0).x, bar.top + 42)
-                        }
-                    }
-                }
-            }
-            BarButton {
-                icon: "cup"; color: SystemInfo.awake ? Theme.pop : Theme.fg
-                tip: SystemInfo.awake ? "La pantalla no se apagará" : "Mantener la pantalla encendida"
-                onClicked: SystemInfo.awake = !SystemInfo.awake; onHovered: (b, inside) => tooltip.hover(b, inside)
-            }
+            icon: "left"; tip: "Ajustes"; keys: "SUPER + A"
+            onClicked: bar.toggle("ajustes"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
             icon: "cpu"; text: SystemInfo.cpu + " %"
@@ -251,9 +245,9 @@ PanelWindow {
             keys: "SUPER + CTRL + B"; onClicked: bar.tui("bluetooth", "bluetui"); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
-            icon: SystemInfo.silent ? "silent" : "bell"; dot: SystemInfo.unread > 0 && !SystemInfo.silent
-            tip: (SystemInfo.unread ? SystemInfo.unread + (SystemInfo.unread === 1 ? " aviso" : " avisos") : "Sin avisos") + ", clic derecho: no molestar"; keys: "SUPER + N"
-            onClicked: bar.run("swaync-client", "-t", "-sw"); onRightClicked: bar.run("swaync-client", "-d", "-sw"); onHovered: (b, inside) => tooltip.hover(b, inside)
+            icon: Notices.silent ? "silent" : "bell"; dot: Notices.list.length > 0 && !Notices.silent
+            tip: (Notices.list.length ? Notices.list.length + (Notices.list.length === 1 ? " aviso" : " avisos") : "Sin avisos") + ", clic derecho: no molestar"; keys: "SUPER + N"
+            onClicked: bar.toggle("avisos"); onRightClicked: Notices.silent = !Notices.silent; onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
             readonly property UPowerDevice device: UPower.displayDevice
@@ -277,7 +271,7 @@ PanelWindow {
         property Item target: null
         property bool open: false
         function hover(item, inside) {   // al pasar de un icono a otro, el nuevo puede avisar antes que el anterior
-            if (inside && item.tip) { target = item; wait.restart() }
+            if (inside && item.tip && !bar.panel) { target = item; wait.restart() }
             else if (target === item) { wait.stop(); open = false }
         }
         Timer { id: wait; interval: tooltip.opacity > 0 ? 0 : 350; onTriggered: tooltip.open = true }
@@ -290,7 +284,7 @@ PanelWindow {
         radius: 12
         color: Qt.alpha(Theme.bg, 0.86)
         opacity: open ? 1 : 0
-        visible: opacity > 0
+        visible: opacity > 0 && !bar.panel
         Behavior on opacity { NumberAnimation { duration: 160 } }
         Behavior on y { NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
         Row {

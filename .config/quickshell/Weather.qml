@@ -11,6 +11,7 @@ Singleton {
     property string sky: ""
     property string icon: "sun"
     property string details: ""
+    property var days: []            // hoy y los dos siguientes: { name, icon, max, min }
 
     function iconFor(code, night) {
         if (code === 113) return night ? "moon" : "sun"
@@ -28,12 +29,17 @@ Singleton {
         command: ["curl", "-sf", "--max-time", "15", `https://wttr.in/${encodeURIComponent(root.city)}?format=j1&lang=es`]
         stdout: StdioCollector {
             onStreamFinished: {
-                let now
-                try { now = JSON.parse(text).current_condition[0] } catch (error) { return }
+                let data
+                try { data = JSON.parse(text) } catch (error) { return }
+                const now = data.current_condition[0]
                 const hour = new Date().getHours()
                 root.temp = now.temp_C + "°"
                 root.sky = now.lang_es?.[0]?.value ?? now.weatherDesc[0].value
                 root.icon = root.iconFor(Number(now.weatherCode), hour < 6 || hour >= 19)
+                root.days = data.weather.map((day, i) => ({
+                    name: i === 0 ? "Hoy" : Qt.locale("es_MX").toString(new Date(day.date + "T12:00"), "ddd").replace(".", ""),
+                    icon: root.iconFor(Number(day.hourly[4].weatherCode), false), max: day.maxtempC, min: day.mintempC
+                }))
                 root.details = `Humedad ${now.humidity} %, viento ${now.windspeedKmph} km/h`
             }
         }

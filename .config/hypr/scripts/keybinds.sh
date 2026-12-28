@@ -33,7 +33,8 @@ SUPER + SHIFT + 1..0   Mover ventana a workspace
 SUPER + TAB            Siguiente workspace
 SUPER + S              Scratchpad
 SUPER + ESC            Menú de sesión
-SUPER + N              Centro de notificaciones
+SUPER + N              Avisos, calendario y música
+SUPER + A              Ajustes rápidos
 SUPER + CTRL + N       No molestar
 SUPER + CTRL + L       Bloquear
 SUPER + CTRL + V       Portapapeles

@@ -1,0 +1,6 @@
+[Unit]
+Description=Vuelve a Waybar y swaync si Quickshell falla
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/hypr/scripts/barra.sh respaldo

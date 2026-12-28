@@ -18,6 +18,8 @@ Singleton {
     // Más transparente que la terminal, pero siguiendo lo que el tema necesita para leerse (theme-colors.py)
     readonly property color glass: Qt.alpha(bg, Number(palette.opacity ?? 0.84) - 0.1)
     readonly property color faint: Qt.alpha(fg, 0.13)
+    readonly property color onPop: palette.pop_fg ? hex("pop_fg") : light ? fg : bg   // texto sobre el color de contraste
+    readonly property bool light: palette.mode === "light"
     Behavior on bg { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
     Behavior on fg { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }
     Behavior on dim { ColorAnimation { duration: 1200; easing.type: Easing.InOutQuad } }

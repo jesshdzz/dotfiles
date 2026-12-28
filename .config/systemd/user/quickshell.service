@@ -1,24 +1,26 @@
 [Unit]
-Description=Barra de pastillas (Quickshell)
+Description=Barra, paneles y notificaciones (Quickshell)
 PartOf=graphical-session.target
 After=graphical-session.target waybar.service
 Requisite=graphical-session.target
 Conflicts=waybar.service
-# Si se cae varias veces seguidas, vuelve Waybar para no quedarse sin barra
+# Si se cae varias veces seguidas, vuelven Waybar y swaync
 StartLimitIntervalSec=60
 StartLimitBurst=4
-OnFailure=waybar.service
+OnFailure=barra-respaldo.service
 
 [Service]
 # Sin su reporte de fallos: así systemd cuenta las caídas y puede activar el respaldo
 Environment=QS_DISABLE_CRASH_HANDLER=1 QS_NO_RELOAD_POPUP=1
+# swaync se activa solo si una app manda un aviso mientras esto arranca, y se quedaría con las notificaciones
+ExecStartPre=-/usr/bin/systemctl --user mask -q --runtime --now swaync.service
 ExecStart=/usr/bin/qs
 Restart=on-failure
 RestartSec=1
 # No cerrar lo que se abrió desde la barra (apps, hyprlock) si se reinicia
 KillMode=process
 # Pero sí sus ayudantes, que si no quedan corriendo sueltos
-ExecStopPost=-/usr/bin/pkill -f "^(cava -p .*/waybar\.conf|(/usr/bin/)?swaync-client -swb)"
+ExecStopPost=-/usr/bin/pkill -f "^cava -p .*/waybar\.conf"
 
 [Install]
 WantedBy=graphical-session.target

@@ -326,7 +326,7 @@ fi
 ############################
 hyprctl reload >/dev/null 2>&1 || true
 pkill -SIGUSR2 -x waybar || true
-swaync-client -rs >/dev/null 2>&1 || true
+pgrep -x swaync >/dev/null && swaync-client -rs >/dev/null 2>&1 || true   # sin swaync, su cliente espera para siempre
 systemctl --user restart swayosd || true
 touch "$HOME/.config/alacritty/alacritty.toml"   # Alacritty recarga los colores al instante
 
