@@ -20,6 +20,7 @@ dots restore <archivo>      # deshacer cambios de un archivo
 |---|---|
 | `.config/hypr/` | Hyprland (Lua), hyprlock, hypridle, scripts (temas, capturas, grabación, menús…) y el tema de SDDM |
 | `.config/themes/` | Paletas de los 9 temas y enlaces a sus fondos |
+| `Imágenes/Wallpapers/` | Fondos de pantalla (unos 100 MB) |
 | `.config/waybar/` | Barra superior y sus scripts (clima, visualizador) |
 | `.config/swaync/` | Centro de notificaciones |
 | `.config/alacritty/`, `.config/fish/`, `.config/nvim/`, `.config/btop/` | Terminal, shell, Neovim (NvChad) y btop |
@@ -28,7 +29,6 @@ dots restore <archivo>      # deshacer cambios de un archivo
 | `.github/` | Este README |
 
 No se guardan los archivos que genera el selector de temas (colores de cada app): se recrean al aplicar un tema.
-Tampoco los fondos de pantalla (`~/Imágenes/Wallpapers`), solo los enlaces que los asignan a cada tema.
 
 ## Restaurar en una instalación nueva de CachyOS
 
@@ -55,5 +55,3 @@ sudo mkdir -p /etc/systemd/logind.conf.d
 printf '[Login]\nHandleLidSwitchDocked=suspend\n' | sudo tee /etc/systemd/logind.conf.d/lid.conf
 sudo systemctl reload systemd-logind
 ```
-
-Copia también tus fondos a `~/Imágenes/Wallpapers` para que los temas los encuentren.
