@@ -373,7 +373,7 @@ local function layer(name, ns, anim, extra)
     hl.layer_rule(spec)
 end
 layer("waybar",        "^waybar$",        "slide top",   { ignore_alpha = 0.6 })  -- desenfoque solo dentro de las cápsulas
-layer("barra",         "^barra$",         "fade",        { ignore_alpha = 0.3 })  -- Quickshell: el desenfoque sigue la forma de cada pastilla
+layer("barra",         "^barra$",         "fade",        { ignore_alpha = 0.3, no_anim = true, xray = true })  -- Quickshell. xray: usa el fondo ya desenfocado; sin eso, una ventana tan alta gasta mucha gráfica
 layer("launcher",      "^launcher$",      "popin 85%",   { dim_around = true })  -- SUPER + SPACE
 layer("power-menu",    "^power-menu$",    "slide top",   { dim_around = true })  -- SUPER + ESC
 layer("theme-menu",    "^theme-menu$",    "slide left",  { dim_around = true })  -- SUPER + CTRL + SHIFT + SPACE

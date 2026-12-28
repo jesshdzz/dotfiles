@@ -25,7 +25,7 @@ PanelWindow {
     screen: modelData
     visible: shown || busy || panel !== "" || notice
     anchors { top: true; left: true; right: true }
-    implicitHeight: busy ? 760 : 100     // sobra espacio abajo para las etiquetas; los clics ahí pasan de largo
+    implicitHeight: 760                  // siempre del alto del panel más grande: si cambia al abrir, la barra parpadea. Fuera de «mask» los clics pasan de largo
     exclusiveZone: shown ? top + 36 : 0
     color: "transparent"
     WlrLayershell.namespace: "barra"
