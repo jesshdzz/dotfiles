@@ -16,7 +16,7 @@ local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 -- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "222436", fg = "c8d3f5", accent = "82aaff", accent2 = "c099ff", inactive = "3b4261", pop = "ff966c", light = false }
+local c = { bg = "282828", fg = "ebdbb2", accent = "d79921", accent2 = "83a598", inactive = "504945", pop = "fe8019", light = false }
 -- THEME-END
 
 ------------------
