@@ -5,13 +5,8 @@ dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/Capturas"
 mkdir -p "$dir"
 file="$dir/captura-$(date +%Y%m%d-%H%M%S).png"
 
-case "${1:-region}" in
-  region) geom=$(slurp -d) || exit 1; grim -g "$geom" "$file" ;;
-  window) geom=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"') || exit 1
-          grim -g "$geom" "$file" ;;
-  output) mon=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
-          grim -o "$mon" "$file" ;;
-esac
+geom=$("$HOME/.config/hypr/scripts/capture-pick.sh" "${1:-region}") || exit 1
+grim -g "$geom" "$file"
 
 [[ -f "$file" ]] || exit 1
 wl-copy < "$file"

@@ -15,3 +15,11 @@ set -gx VISUAL nvim
 if type -q starship
     starship init fish | source
 end
+mise activate fish | source
+
+# pnpm
+set -gx PNPM_HOME '/home/jess/.local/share/pnpm'
+if test "$PATH[1]" != "$PNPM_HOME/bin"
+  set -gx PATH "$PNPM_HOME/bin" $PATH
+end
+# pnpm end

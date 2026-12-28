@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Grabación de pantalla (gpu-screen-recorder). Volver a ejecutarlo detiene la grabación.
-#   screenrecord.sh region   → eliges una zona con el ratón   (ALT + IMPR)
-#   screenrecord.sh output   → pantalla completa del monitor  (ALT + SHIFT + IMPR)
+#   screenrecord.sh region   → eliges una zona con el ratón   (SUPER + ALT + C)
+#   screenrecord.sh window   → la zona que ocupa una ventana (no la sigue si se mueve)
+#   screenrecord.sh output   → un monitor completo
 #   screenrecord.sh status   → texto para Waybar
 dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Vídeos")/Grabaciones"
 state="${XDG_RUNTIME_DIR:-/tmp}/screenrecord"
@@ -35,13 +36,14 @@ command -v gpu-screen-recorder >/dev/null || { notify-send -u critical "Grabaci�
 mkdir -p "$dir"
 file="$dir/grabacion-$(date +%Y%m%d-%H%M%S).mp4"
 
+pick="$HOME/.config/hypr/scripts/capture-pick.sh"
 case "${1:-region}" in
-  region)
-    geom=$(slurp -f '%wx%h+%x+%y') || exit 1
-    target=(-w region -region "$geom") ;;
   output)
-    mon=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
+    mon=$("$pick" output %o) || exit 1
     target=(-w "$mon") ;;
+  *)
+    geom=$("$pick" "${1:-region}" '%wx%h+%x+%y') || exit 1
+    target=(-w region -region "$geom") ;;
 esac
 
 echo "$file" > "$state"

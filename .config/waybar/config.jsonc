@@ -40,7 +40,7 @@
   // Controles: una sola cápsula con iconos (los valores en el tooltip)
   "group/controls": {
     "orientation": "horizontal",
-    "modules": ["power-profiles-daemon", "backlight", "pulseaudio", "network", "bluetooth", "custom/notifications"]
+    "modules": ["custom/capture", "power-profiles-daemon", "backlight", "pulseaudio", "network", "bluetooth", "custom/notifications"]
   },
 
 
@@ -55,7 +55,7 @@
   "hyprland/workspaces": {
     "on-click": "activate",
     "format": "{name}",
-    "persistent-workspaces": { "*": 5 }
+    "persistent-workspaces": { "eDP-1": [1], "HDMI-A-1": [2, 3, 4, 5, 6, 7, 8, 9, 10] }
   },
 
   "hyprland/window": {
@@ -124,6 +124,13 @@
     "interval": 1,
     "signal": 9,
     "on-click": "~/.config/hypr/scripts/screenrecord.sh"
+  },
+
+  "custom/capture": {
+    "format": "󰄀",
+    "tooltip-format": "Capturar o grabar · Clic derecho: región",
+    "on-click": "~/.config/hypr/scripts/capture-menu.sh",
+    "on-click-right": "~/.config/hypr/scripts/screenshot.sh region"
   },
 
   // ── Derecha ───────────────────────────────────────────────

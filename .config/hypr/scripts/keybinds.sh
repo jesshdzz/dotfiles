@@ -41,12 +41,9 @@ SUPER + SHIFT + SPACE  Ocultar barra
 SUPER + SHIFT + R      Recargar config
 SUPER + CTRL + SHIFT + SPACE  Selector de temas
 SUPER + CTRL + SPACE   Siguiente fondo
-IMPR                   Captura de región
-SHIFT + IMPR           Captura de ventana
-CTRL + IMPR            Captura de pantalla
-SUPER + IMPR           Selector de color
-ALT + IMPR             Grabar región (otra vez: detener)
-ALT + SHIFT + IMPR     Grabar pantalla (otra vez: detener)
+SUPER + C              Menú de captura y grabación
+SUPER + CTRL + C       Captura de región (también IMPR)
+SUPER + ALT + C        Grabar región (otra vez: detener)
 ALTGR + A/E/I/O/U/N    á é í ó ú ñ  (SHIFT: mayúsculas)
 ALTGR + Y  /  ALTGR + /  ü  ¿
 LIST

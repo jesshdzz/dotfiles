@@ -55,6 +55,9 @@ diffutils
 dmidecode
 dmraid
 dnsmasq
+docker
+docker-buildx
+docker-compose
 dosfstools
 duf
 e2fsprogs
@@ -70,6 +73,7 @@ firefox
 fsarchiver
 fuzzel
 git
+github-cli
 glances
 gnome-keyring
 google-chrome
@@ -116,6 +120,7 @@ linux-cachyos-nvidia-open
 linux-firmware
 localsearch
 logrotate
+loupe
 lsb-release
 lsscsi
 lua-language-server
@@ -126,6 +131,7 @@ mdadm
 meld
 mesa-utils
 micro
+mise
 mkinitcpio
 modemmanager
 mtools
@@ -148,6 +154,7 @@ ntfsprogs
 nvidia-prime
 nvidia-settings
 nvidia-utils
+obsidian
 onlyoffice-bin
 opencl-nvidia
 openssh
@@ -192,12 +199,20 @@ swayosd
 switcheroo-control
 sysfsutils
 texinfo
+texlive-basic
+texlive-binextra
+texlive-langspanish
+texlive-latex
+texlive-latexextra
+texlive-latexrecommended
+texstudio
 ttf-bitstream-vera
 ttf-cascadia-mono-nerd
 ttf-dejavu
 ttf-liberation
 ttf-meslo-nerd
 ttf-opensans
+typescript-language-server
 udisks2
 ufw
 ufw-extras
@@ -206,8 +221,10 @@ unzip
 upower
 usb_modeswitch
 usbutils
+uv
 vim
 visual-studio-code-bin
+vlc
 vlc-plugins-all
 vscode-css-languageserver
 vscode-html-languageserver
@@ -222,6 +239,7 @@ wl-clipboard
 wpa_supplicant
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
+xdg-terminal-exec
 xdg-user-dirs
 xdg-user-dirs-gtk
 xf86-video-amdgpu

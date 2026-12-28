@@ -29,6 +29,12 @@ hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@144", position = "auto-right
 -- Cualquier otro monitor
 hl.monitor({ output = "",         mode = "preferred",     position = "auto",   scale = 1 })
 
+-- Principal: HDMI (workspaces 2-10). Secundaria: portátil (solo el 1).
+-- Sin HDMI conectado, todos se abren en el portátil.
+for i = 1, 10 do
+    hl.workspace_rule({ workspace = tostring(i), monitor = i == 1 and "eDP-1" or "HDMI-A-1" })
+end
+
 -------------------------------
 ---- VARIABLES DE ENTORNO ----
 -------------------------------
@@ -82,6 +88,8 @@ hl.config({
         active_opacity   = 1.0,
         inactive_opacity = 0.95,
 
+        dim_special = 0.5, -- oscurece el fondo con el scratchpad abierto
+
         shadow = {
             enabled      = true,
             range        = 18,
@@ -115,6 +123,7 @@ hl.config({
         disable_hyprland_logo   = true,
         disable_splash_rendering = true,
         focus_on_activate       = true,
+        vrr                     = 2, -- frecuencia variable solo en pantalla completa (la admite el MSI)
     },
 
     binds = {
@@ -123,6 +132,7 @@ hl.config({
 
     cursor = {
         hide_on_key_press = true,
+        default_monitor   = "HDMI-A-1", -- el cursor (y el foco) arranca en la principal
     },
 
     layers = {
@@ -270,15 +280,11 @@ bind(mod .. " + SHIFT + S",      hl.dsp.window.move({ workspace = "special:scrat
 bind(mod .. " + mouse:272",      hl.dsp.window.drag(),   { mouse = true })
 bind(mod .. " + mouse:273",      hl.dsp.window.resize(), { mouse = true })
 
--- Capturas de pantalla
-bind("PRINT",                    run(scripts .. "/screenshot.sh region"))
-bind("SHIFT + PRINT",            run(scripts .. "/screenshot.sh window"))
-bind("CTRL + PRINT",             run(scripts .. "/screenshot.sh output"))
-bind(mod .. " + PRINT",          run("hyprpicker -a"))                  -- selector de color
-
--- Grabación de pantalla (el mismo atajo la detiene)
-bind("ALT + PRINT",              run(scripts .. "/screenrecord.sh region"))
-bind("ALT + SHIFT + PRINT",      run(scripts .. "/screenrecord.sh output"))
+-- Capturas y grabación
+bind(mod .. " + C",              run(scripts .. "/capture-menu.sh"))        -- menú: región, ventana, monitor, grabar, color
+bind(mod .. " + CTRL + C",       run(scripts .. "/screenshot.sh region"))
+bind("PRINT",                    run(scripts .. "/screenshot.sh region"))   -- teclado del portátil
+bind(mod .. " + ALT + C",        run(scripts .. "/screenrecord.sh region")) -- el mismo atajo la detiene
 
 -- Volumen y brillo (con indicador en pantalla de SwayOSD)
 bind("XF86AudioRaiseVolume",  run("swayosd-client --output-volume raise"),       { locked = true, repeating = true })
@@ -325,6 +331,25 @@ hl.window_rule({
     size  = "1000 640",
 })
 
+-- Scratchpad: márgenes amplios, para que se vea encima de lo demás
+hl.workspace_rule({
+    workspace = "special:scratchpad",
+    gaps_out  = { top = 60, right = 100, bottom = 60, left = 100 },
+})
+-- Scratchpad: borde grueso en el color secundario del tema, para distinguirlo del resto
+hl.window_rule({
+    name  = "scratchpad-active",
+    match = { workspace = "special:scratchpad", focus = true },
+    border_color = "rgba(" .. c.accent2 .. "ff)",
+    border_size  = 4,
+})
+hl.window_rule({
+    name  = "scratchpad-inactive",
+    match = { workspace = "special:scratchpad", focus = false },
+    border_color = "rgba(" .. c.accent2 .. "77)",
+    border_size  = 4,
+})
+
 -- El vídeo en pantalla completa no debe apagar la pantalla
 hl.window_rule({
     name  = "idle-inhibit-fullscreen",
@@ -344,7 +369,10 @@ layer("launcher",      "^launcher$",      "popin 85%",   { dim_around = true }) 
 layer("power-menu",    "^power-menu$",    "slide top",   { dim_around = true })  -- SUPER + ESC
 layer("theme-menu",    "^theme-menu$",    "slide left",  { dim_around = true })  -- SUPER + CTRL + SHIFT + SPACE
 layer("clipboard",     "^clipboard$",     "popin 90%",   { dim_around = true })  -- SUPER + CTRL + V
+layer("capture-menu",  "^capture-menu$",  "slide top",   { dim_around = true })  -- SUPER + C
 layer("keybinds",      "^keybinds$",      "fade",        { dim_around = true })  -- SUPER + K
 layer("swaync-cc",     "^swaync-control-center$",     "slide right", { ignore_alpha = 0.6 })  -- SUPER + N
 layer("swaync-popups", "^swaync-notification-window$", "slide right", { ignore_alpha = 0.6 })
 layer("swayosd",       "^swayosd$",       "popin 90%")
+-- Selector de capturas: sin animación, para que su velo no salga en la imagen
+hl.layer_rule({ name = "capture-pick", match = { namespace = "^selection$" }, no_anim = true })

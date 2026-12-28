@@ -103,7 +103,7 @@ cat > "$HOME/.config/swaync/theme.css" <<CSS
 /* $name (generado por theme-set.sh) */
 :root {
   --cc-bg: rgba($(rgb "$bg"), 0.88);
-  --noti-border-color: rgba($(rgb "$accent"), 0.3);
+  --noti-border-color: rgba($(rgb "$pop"), 0.3);
   --noti-bg: $(rgb "$surface");
   --noti-bg-alpha: 0.95;
   --noti-bg-darker: #$bg;
@@ -117,7 +117,7 @@ cat > "$HOME/.config/swaync/theme.css" <<CSS
   --border-radius: 14px;
 }
 @define-color cc-bg rgba($(rgb "$bg"), 0.88);
-@define-color noti-border-color rgba($(rgb "$accent"), 0.3);
+@define-color noti-border-color rgba($(rgb "$pop"), 0.3);
 @define-color noti-bg rgba($(rgb "$surface"), 0.95);
 @define-color noti-bg-opaque #$surface;
 @define-color noti-bg-darker #$bg;
@@ -165,7 +165,7 @@ match=${accent2}ff
 selection=${selection}ff
 selection-text=${fg}ff
 selection-match=${accent2}ff
-border=${accent}ff
+border=${pop}ff
 placeholder=${dim}ff
 
 [border]
@@ -181,7 +181,7 @@ cat > "$HOME/.config/swayosd/style.css" <<EOF
 /* SwayOSD · $name (generado por theme-set.sh) */
 window#osd {
   border-radius: 18px;
-  border: 2px solid #$accent;
+  border: 2px solid #$pop;
   background: rgba($(rgb "$bg"), 0.95);
   padding: 12px 18px;
 }
@@ -246,8 +246,33 @@ btopconf="$HOME/.config/btop/btop.conf"
 [[ -f "$btopconf" ]] && sed -i 's|^color_theme = .*|color_theme = "current"|' "$btopconf"
 
 ############################
-# GTK (modo claro/oscuro)
+# GTK (colores + modo claro/oscuro)
 ############################
+# adw-gtk3 (GTK3) y libadwaita (GTK4) usan los mismos nombres. Las apps abiertas lo toman al reabrirse.
+mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
+tee "$HOME/.config/gtk-3.0/gtk.css" > "$HOME/.config/gtk-4.0/gtk.css" <<EOF
+/* $name (generado por theme-set.sh) */
+@define-color accent_bg_color #$accent;
+@define-color accent_fg_color #$bg;
+@define-color window_bg_color #$bg;
+@define-color window_fg_color #$fg;
+@define-color view_bg_color #$bg;
+@define-color view_fg_color #$fg;
+@define-color headerbar_bg_color #$bg;
+@define-color headerbar_fg_color #$fg;
+@define-color sidebar_bg_color #$surface;
+@define-color sidebar_fg_color #$fg;
+@define-color sidebar_backdrop_color #$surface;
+@define-color secondary_sidebar_bg_color #$surface;
+@define-color secondary_sidebar_fg_color #$fg;
+@define-color secondary_sidebar_backdrop_color #$surface;
+@define-color card_bg_color #$surface;
+@define-color card_fg_color #$fg;
+@define-color dialog_bg_color #$surface;
+@define-color dialog_fg_color #$fg;
+@define-color popover_bg_color #$surface;
+@define-color popover_fg_color #$fg;
+EOF
 if [[ "$mode" == light ]]; then
   gsettings set org.gnome.desktop.interface color-scheme 'prefer-light'
   gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
