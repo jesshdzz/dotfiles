@@ -100,6 +100,7 @@ hyprsunset
 inetutils
 iwd
 jfsutils
+jq
 less
 lib32-nvidia-utils
 lib32-opencl-nvidia
@@ -107,6 +108,7 @@ lib32-vulkan-icd-loader
 lib32-vulkan-radeon
 libdvdcss
 libgsf
+libnotify
 libopenraw
 libva-nvidia-driver
 limine

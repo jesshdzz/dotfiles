@@ -10,5 +10,5 @@ for d in /etc/brave/policies/managed /etc/opt/chrome/policies/managed; do
 done
 
 ~/.config/hypr/scripts/theme-apps.sh
-systemctl --user restart waybar
+systemctl --user try-restart waybar   # solo si es la barra puesta: arrancarla apagaría Quickshell
 echo "Listo. Abre una terminal nueva para ver el prompt de Starship."

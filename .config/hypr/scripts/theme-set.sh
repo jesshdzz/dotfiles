@@ -11,6 +11,9 @@ if [[ -z "$theme" || ! -f "$THEMES/$theme/colors" ]]; then
   exit 1
 fi
 
+# En una instalación nueva varias de estas carpetas todavía no existen
+mkdir -p "$HOME"/.config/{alacritty,btop/themes,fuzzel,gtk-3.0,gtk-4.0,swaync,swayosd,waybar}
+
 scripts="$HOME/.config/hypr/scripts"
 wall="${2:-}"
 only=()   # imágenes que cuentan para el contraste: todas las del tema o, en «Del fondo», solo la suya
@@ -123,7 +126,6 @@ EOF
 ############################
 # SwayNC (centro de notificaciones)
 ############################
-mkdir -p "$HOME/.config/swaync"
 cat > "$HOME/.config/swaync/theme.css" <<CSS
 /* $name (generado por theme-set.sh) */
 :root {
@@ -221,7 +223,6 @@ EOF
 ############################
 # btop
 ############################
-mkdir -p "$HOME/.config/btop/themes"
 cat > "$HOME/.config/btop/themes/current.theme" <<EOF
 # $name (generado por theme-set.sh)
 theme[main_bg]="#$bg"
@@ -274,7 +275,6 @@ btopconf="$HOME/.config/btop/btop.conf"
 # GTK (colores + modo claro/oscuro)
 ############################
 # adw-gtk3 (GTK3) y libadwaita (GTK4) usan los mismos nombres. Las apps abiertas lo toman al reabrirse.
-mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
 tee "$HOME/.config/gtk-3.0/gtk.css" > "$HOME/.config/gtk-4.0/gtk.css" <<EOF
 /* $name (generado por theme-set.sh) */
 @define-color accent_bg_color #$accent;

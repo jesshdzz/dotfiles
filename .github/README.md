@@ -1,6 +1,20 @@
-# Dotfiles · Hyprland estilo Omarchy (CachyOS)
+# Dotfiles · Hyprland en CachyOS
 
-Repositorio *bare* en `~/.dotfiles`: los archivos se quedan en su sitio dentro de `~`.
+Un escritorio que toma sus colores del fondo de pantalla: barra de pastillas que se transforman en paneles (Quickshell), ventanas de vidrio, 12 temas y un bloqueo como las tarjetas de título de Evangelion.
+
+| Atajo | Qué abre |
+|---|---|
+| `SUPER + N` | Avisos, calendario, clima y música |
+| `SUPER + A` | Ajustes rápidos y estado del equipo |
+| `SUPER + CTRL + SHIFT + ESPACIO` | Temas |
+| `SUPER + ALT + ESPACIO` | Carrusel de fondos |
+| `SUPER + CTRL + ESPACIO` | Siguiente fondo |
+| `SUPER + K` | Todos los atajos |
+
+## Cómo se maneja el repositorio
+
+
+Es un repositorio *bare* en `~/.dotfiles`: los archivos se quedan en su sitio dentro de `~`.
 Se maneja con el comando `dots`, igual que `git`:
 
 ```fish
@@ -19,7 +33,7 @@ dots restore <archivo>      # deshacer cambios de un archivo
 | Carpeta | Qué es |
 |---|---|
 | `.config/hypr/` | Hyprland (Lua), hyprlock, hypridle, scripts (temas, carrusel de fondos, capturas, grabación, menús…) y el tema de SDDM |
-| `.config/themes/` | Paletas de los 12 temas y enlaces a sus fondos. «Del fondo» saca la suya de la imagen (`theme-colors.py`) |
+| `.config/themes/` | Paletas de los 12 temas y enlaces a sus fondos. «Del fondo» saca la suya de la imagen (`theme-colors.py`). Tras cambiar una paleta, `test-theme-colors.py` comprueba que el código se lea |
 | `Imágenes/Wallpapers/` | Fondos de pantalla (unos 100 MB) |
 | `.local/share/fonts/`, `.config/fontconfig/` | Rubik, la letra de la barra, y Doto, la de la hora del tema Nothing (ambas con licencia OFL) |
 | `.config/quickshell/` | Barra de pastillas, paneles y notificaciones. `barra.sh waybar` vuelve a lo anterior; si Quickshell falla varias veces seguidas, vuelve solo |
@@ -43,8 +57,10 @@ dots checkout            # si se queja de archivos existentes, muévelos y repit
 dots config status.showUntrackedFiles no
 sudo pacman -S --needed - < ~/.config/dotfiles/paquetes.txt   # los de AUR fallarán: instálalos con paru
 
-# 2. Generar los colores de todas las apps con un tema
+# 2. Generar los colores de todas las apps con un tema y activar la barra (ya dentro de Hyprland)
 ~/.config/hypr/scripts/theme-set.sh tokyo-night
+systemctl --user daemon-reload
+~/.config/hypr/scripts/barra.sh quickshell
 
 # 3. Extras que necesitan sudo (políticas de Brave/Chrome)
 ~/.config/hypr/scripts/instalar-extras.sh
