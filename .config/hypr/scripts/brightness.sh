@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
 # Brillo del monitor con el foco: brightness.sh raise|lower
-# Portátil: brightnessctl. Externo: DDC/CI con ddcutil (si no está instalado, se ajusta el portátil).
-# El indicador lo dibuja Quickshell; con la barra de respaldo, SwayOSD.
-show() {
-  systemctl --user is-active -q quickshell && exec qs ipc call barra indicador brillo "$1" >/dev/null 2>&1
-  systemctl --user start swayosd
-  exec swayosd-client --monitor "$mon" --custom-icon display-brightness-symbolic \
-    --custom-progress "$(LC_ALL=C awk "BEGIN { print $1 / 100 }")" --custom-progress-text "$1%"
-}
+# Lo cambia y lo muestra Quickshell (Brightness.qml). Lo de abajo es para la barra de respaldo:
+# portátil con SwayOSD y externo con ddcutil (si no está instalado, se ajusta el portátil).
+qs ipc call barra brillo "$1" >/dev/null 2>&1 && exit
+systemctl --user start swayosd
 mon=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
 if [[ "$mon" == eDP-* ]] || ! command -v ddcutil >/dev/null; then
-  [[ "$1" == raise ]] && step=5%+ || step=5%-
-  show "$(brightnessctl -m -c backlight -n655 set "$step" | cut -d, -f4 | tr -d %)"   # -n: nunca se apaga del todo
+  exec swayosd-client --brightness "$1"
 fi
 
 # DDC es lento: con la tecla mantenida se descartan las pulsaciones que lleguen antes de terminar.
@@ -25,4 +20,5 @@ if [[ -z "$max" ]]; then
   notify-send "Brillo de $mon" "El monitor no responde por DDC/CI. Revisa que esté activado en su menú."
   exit 1
 fi
-show $((100 * cur / max))
+swayosd-client --monitor "$mon" --custom-icon display-brightness-symbolic \
+  --custom-progress "$(LC_ALL=C awk "BEGIN { print $cur / $max }")" --custom-progress-text "$((100 * cur / max))%"

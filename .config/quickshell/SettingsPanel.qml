@@ -24,29 +24,9 @@ FocusScope {
     readonly property PwNode source: Pipewire.defaultAudioSource
     PwObjectTracker { objects: [root.sink, root.source] }
 
-    // Brillo del monitor donde se abrió: el del portátil por el sistema; el externo por DDC, que es lento
-    readonly property bool laptop: host.modelData.name.startsWith("eDP")
-    property real brightness: -1                 // -1: no se sabe
-    property real wanted: -1
-    function setBrightness(to) { brightness = wanted = Math.max(0.01, to); if (!apply.running) sendBrightness() }
-    function sendBrightness() {
-        const percent = Math.round(wanted * 100)
-        wanted = -1
-        apply.command = laptop ? ["brightnessctl", "-q", "-c", "backlight", "set", percent + "%"] : ["ddcutil", "setvcp", "10", String(percent)]
-        apply.running = true
-    }
-    Process { id: apply; onExited: if (root.wanted >= 0) root.sendBrightness() }   // solo el último valor pedido
-    Process {
-        running: true
-        command: root.laptop ? ["brightnessctl", "-m", "-c", "backlight"] : ["ddcutil", "--terse", "getvcp", "10"]
-        stdout: StdioCollector {
-            onStreamFinished: {   // «amdgpu_bl1,backlight,36044,55%,65535» o «VCP 10 C 50 100»
-                const f = root.laptop ? text.trim().split(",") : text.trim().split(" ")
-                const level = root.laptop ? Number(f[2]) / Number(f[4]) : Number(f[3]) / Number(f[4])
-                if (level >= 0 && root.brightness < 0) root.brightness = level
-            }
-        }
-    }
+    // Brillo del monitor donde se abrió. Se relee al abrir: el externo tiene sus propios botones.
+    readonly property var light: Brightness.of(host.modelData.name)
+    Component.onCompleted: light.refresh()
 
     // Luz nocturna: el servicio hyprsunset sigue el horario de hyprsunset.conf
     property bool night: false
@@ -81,7 +61,7 @@ FocusScope {
             onMoved: to => { audio.muted = false; audio.volume = to }
             onIconClicked: audio.muted = !audio.muted
         }
-        Glide { icon: "brightness"; enabled: root.brightness >= 0; value: Math.max(0, root.brightness); onMoved: to => root.setBrightness(to) }
+        Glide { icon: "brightness"; enabled: root.light.level >= 0; value: Math.max(0, root.light.level); onMoved: to => root.light.set(to) }
         Line {}
 
         Toggle {

@@ -7,6 +7,7 @@ Item {
     property real value: 0            // de 0 a 1
     property bool off: false
     property real step: 0.05
+    property int pace: 350            // lo que tarda la línea en alcanzar el valor
     readonly property bool dragging: area.pressed
     property real held: 0
     readonly property real shown: dragging ? held : value
@@ -27,7 +28,7 @@ Item {
             height: parent.height; radius: 3
             width: parent.width * Math.max(0, Math.min(1, root.shown))
             color: root.off ? Theme.dim : Theme.pop
-            Behavior on width { enabled: !root.dragging; NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
+            Behavior on width { enabled: !root.dragging; NumberAnimation { duration: root.pace; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.silk } }
         }
     }
     Label { id: number; anchors { right: parent.right; verticalCenter: parent.verticalCenter } width: 26; horizontalAlignment: Text.AlignRight; text: Math.round(root.shown * 100); color: Theme.dim }

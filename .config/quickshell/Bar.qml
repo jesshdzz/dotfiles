@@ -177,7 +177,7 @@ PanelWindow {
     Component { id: clipboardPanel; ClipboardPanel {} }
     Component { id: keysPanel; KeysPanel {} }
     Component { id: mapPanel; MapPanel {} }
-    Component { id: osdPanel; OsdPanel {} }
+    Component { id: osdPanel; OsdPanel { implicitWidth: Math.max(280, center.restWidth) } }
     Component { id: sessionPanel; SessionPanel { host: bar } }
     Component { id: capturePanel; CapturePanel { host: bar } }
     Component { id: settingsPanel; SettingsPanel { host: bar } }
@@ -238,7 +238,7 @@ PanelWindow {
         BarButton {
             folded: !right.spread
             icon: "brightness"; tip: "Brillo, con la rueda"; keys: "teclas de brillo"
-            onScrolled: up => bar.script("brightness.sh", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
+            onScrolled: up => Osd.brightness(up ? "raise" : "lower", bar.modelData.name); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
             folded: !right.spread && (profile === PowerProfile.Balanced || profile === PowerProfile.Performance && !UPower.onBattery)
@@ -254,8 +254,8 @@ PanelWindow {
             readonly property PwNodeAudio audio: Pipewire.defaultAudioSink?.audio ?? null
             icon: !audio || audio.muted ? "muted" : audio.volume < 0.5 ? "quiet" : "volume"
             tip: !audio ? "Sin salida de audio" : (audio.muted ? "Silenciado" : `Volumen ${Math.round(audio.volume * 100)} %`) + ", clic: mezclador"; keys: "SUPER + CTRL + A"
-            onClicked: bar.tui("audio", "wiremix"); onRightClicked: bar.script("volume.sh", "mute")
-            onScrolled: up => bar.script("volume.sh", up ? "raise" : "lower"); onHovered: (b, inside) => tooltip.hover(b, inside)
+            onClicked: bar.tui("audio", "wiremix"); onRightClicked: Osd.volume("mute", bar.modelData.name)
+            onScrolled: up => Osd.volume(up ? "raise" : "lower", bar.modelData.name); onHovered: (b, inside) => tooltip.hover(b, inside)
         }
         BarButton {
             folded: !right.spread && on.length === 0
