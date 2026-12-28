@@ -3,19 +3,18 @@
 # Lo llama theme-set.sh; también se puede ejecutar solo.
 THEMES="$HOME/.config/themes"
 # shellcheck disable=SC1091
-source "$THEMES/current/colors"
+source "$THEMES/current-colors"
 
 ############################
 # Neovim (NvChad)
 ############################
-chadrc="$HOME/.config/nvim/lua/chadrc.lua"
-if [[ -f "$chadrc" && -n "${nvim_theme:-}" ]]; then
-  sed -i -E "s/^(\s*theme\s*=\s*)\"[^\"]*\"/\1\"$nvim_theme\"/" "$chadrc"
-  # Neovim abiertos: cambiar el tema en vivo
+# El tema es siempre lua/themes/tema.lua, que lee current-colors. Se recompila y se avisa a los Neovim abiertos.
+if command -v nvim >/dev/null; then
+  nvim --headless "+lua require('base46').compile()" +qa >/dev/null 2>&1
   for sock in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*; do
     [[ -S "$sock" ]] || continue
     timeout 2 nvim --server "$sock" --remote-expr \
-      "execute('lua pcall(function() require(\"nvconfig\").base46.theme = \"$nvim_theme\"; require(\"base46\").load_all_highlights() end)')" >/dev/null 2>&1 &
+      "execute('lua pcall(function() package.loaded[\"themes.tema\"] = nil; require(\"base46\").load_all_highlights() end)')" >/dev/null 2>&1 &
   done
 fi
 
@@ -27,16 +26,59 @@ if [[ -f "$vsconf" && -n "${vscode_theme:-}" && ! -f "$THEMES/.no-vscode" ]]; th
   if [[ -n "${vscode_ext:-}" ]] && ! ls "$HOME/.vscode/extensions" 2>/dev/null | grep -qi "^${vscode_ext}-"; then
     code --install-extension "$vscode_ext" >/dev/null 2>&1 &
   fi
-  python3 - "$vsconf" "$vscode_theme" <<'PY'
-import re, sys
-p, theme = sys.argv[1], sys.argv[2]
-t = open(p, encoding="utf-8").read()
+  python3 - "$vsconf" "$vscode_theme" "$THEMES/current-colors" "$(basename "$(readlink "$THEMES/current")")" <<'PY'
+import json, re, sys
+path, theme, palette, folder = sys.argv[1:]
+c = {k: "#" + v for k, v in re.findall(r"\b(\w+)=([0-9a-f]{6})\b", open(palette, encoding="utf-8").read())}
+before = t = open(path, encoding="utf-8").read()
+
 line = f'"workbench.colorTheme": "{theme}"'
 if re.search(r'"workbench\.colorTheme"\s*:\s*"[^"]*"', t):
-    t = re.sub(r'"workbench\.colorTheme"\s*:\s*"[^"]*"', line.replace('\\', '\\\\'), t, count=1)
+    t = re.sub(r'"workbench\.colorTheme"\s*:\s*"[^"]*"', lambda _: line, t, count=1)
 else:
-    t = re.sub(r'^\s*\{', '{\n  ' + line + ',', t, count=1)
-open(p, "w", encoding="utf-8").write(t)
+    t = re.sub(r"^\s*\{", lambda _: "{\n  " + line + ",", t, count=1)
+
+# Lo generado va entre marcas; el resto de los ajustes no se toca
+START, END = "// TEMA-INICIO (generado por theme-apps.sh)", "// TEMA-FIN"
+t = re.sub(r"\n[ \t]*" + re.escape(START) + r".*?" + re.escape(END), "", t, flags=re.S)
+
+def insert(opening, key, value):
+    global t
+    block = f"\n  {START}\n  {json.dumps(key)}: {json.dumps(value)},\n  {END}"
+    t = re.sub(opening, lambda m: m[0] + block, t, count=1)
+
+tokens = {"comments": c["dim"]}           # los temas de VS Code suelen dejarlos demasiado apagados
+if folder == "fondo":                     # sin tema propio en VS Code: se pinta entero
+    tokens |= {"strings": c["c2"], "keywords": c["c5"], "functions": c["c4"], "types": c["c3"],
+               "numbers": c["c3"], "variables": c["fg"]}
+    ui = {}
+    for value, keys in {
+        c["bg"]: "editor.background editorGutter.background terminal.background panel.background tab.activeBackground "
+                 "breadcrumb.background titleBar.activeBackground titleBar.inactiveBackground activityBar.background "
+                 "statusBar.background statusBar.noFolderBackground editorGroupHeader.tabsBackground tab.inactiveBackground "
+                 "sideBar.background sideBarSectionHeader.background activityBarBadge.foreground badge.foreground button.foreground",
+        c["surface"]: "editorWidget.background quickInput.background menu.background input.background dropdown.background "
+                      "notifications.background editorHoverWidget.background editorSuggestWidget.background sideBar.border "
+                      "panel.border activityBar.border titleBar.border statusBar.border editorGroup.border tab.border "
+                      "editorGroupHeader.tabsBorder editor.lineHighlightBackground list.hoverBackground",
+        c["selection"]: "editor.selectionBackground list.activeSelectionBackground list.inactiveSelectionBackground menu.selectionBackground",
+        c["fg"]: "foreground editor.foreground sideBar.foreground statusBar.foreground titleBar.activeForeground "
+                 "tab.activeForeground activityBar.foreground terminal.foreground list.activeSelectionForeground editorLineNumber.activeForeground",
+        c["dim"]: "tab.inactiveForeground titleBar.inactiveForeground activityBar.inactiveForeground editorLineNumber.foreground descriptionForeground",
+        c["pop"]: "focusBorder tab.activeBorderTop activityBar.activeBorder activityBarBadge.background badge.background "
+                  "button.background progressBar.background editorCursor.foreground panelTitle.activeBorder",
+    }.items():
+        ui |= dict.fromkeys(keys.split(), value)
+    names = "Black Red Green Yellow Blue Magenta Cyan White".split()
+    ui |= {f"terminal.ansi{'Bright' * (i > 7)}{names[i % 8]}": c[f"c{i}"] for i in range(16)}
+    if '"workbench.colorCustomizations"' in t:
+        insert(r'"workbench\.colorCustomizations"\s*:\s*\{', f"[{theme}]", ui)
+    else:
+        insert(r"^\s*\{", "workbench.colorCustomizations", {f"[{theme}]": ui})
+if '"editor.tokenColorCustomizations"' not in t:   # si ya hay unos propios, mandan
+    insert(r"^\s*\{", "editor.tokenColorCustomizations", tokens)
+if t != before:
+    open(path, "w", encoding="utf-8").write(t)
 PY
 fi
 

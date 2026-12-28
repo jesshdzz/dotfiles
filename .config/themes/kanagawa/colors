@@ -16,6 +16,5 @@ pop=e6c384       # color de contraste: logo, workspace activo y botones activos
 c0=090618 c1=c34043 c2=76946a c3=c0a36e c4=7e9cd8 c5=957fb8 c6=6a9589 c7=c8c093
 c8=727169 c9=e82424 c10=98bb6c c11=e6c384 c12=7fb4ca c13=938aa9 c14=7aa89f c15=dcd7ba
 # Apps externas
-nvim_theme="kanagawa"
 vscode_theme="Kanagawa"
 vscode_ext="qufiwefefwoyn.kanagawa"

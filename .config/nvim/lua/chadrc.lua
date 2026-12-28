@@ -6,7 +6,8 @@
 local M = {}
 
 M.base46 = {
-	theme = "rosepine",
+	theme = "tema", -- lua/themes/tema.lua: los colores del tema actual del escritorio
+	transparency = true,
 
 	-- hl_override = {
 	-- 	Comment = { italic = true },

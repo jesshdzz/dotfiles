@@ -16,7 +16,7 @@ local scripts     = os.getenv("HOME") .. "/.config/hypr/scripts"
 
 -- Colores del tema actual (los reescribe ~/.config/hypr/scripts/theme-set.sh)
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "191724", fg = "e0def4", accent = "c4a7e7", accent2 = "ebbcba", inactive = "26233a", pop = "f6c177" }
+local c = { bg = "041419", fg = "eaf0f1", accent = "9fcdd9", accent2 = "c3dde3", inactive = "2e4145", pop = "d3ce89", light = false }
 -- THEME-END
 
 ------------------
@@ -75,10 +75,10 @@ hl.config({
     general = {
         gaps_in     = 6,
         gaps_out    = 12,
-        border_size = 2,
+        border_size = 1,
         col = {
-            active_border   = "rgba(" .. (c.pop or c.accent) .. "ee)",   -- color de contraste del tema
-            inactive_border = "rgba(" .. c.inactive .. "aa)",
+            active_border   = "rgba(" .. (c.pop or c.accent) .. "88)",   -- color de contraste del tema
+            inactive_border = "rgba(" .. c.fg .. "14)",
         },
         resize_on_border = true,
         allow_tearing    = false,
@@ -86,27 +86,30 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 12,
+        rounding       = 14,
         rounding_power = 2.5, -- curva más suave (tipo "squircle")
 
         active_opacity   = 1.0,
-        inactive_opacity = 0.95,
+        inactive_opacity = 1.0, -- sin foco también se lee igual (el código suele quedar en el otro monitor)
 
         dim_special = 0.5, -- oscurece el fondo con el scratchpad abierto
 
         shadow = {
             enabled      = true,
-            range        = 18,
+            range        = 32,
             render_power = 3,
-            offset       = "0 4",
-            color        = 0x66000000,
+            offset       = "0 8",
+            color        = 0x55000000,
         },
 
         blur = {
             enabled  = true,
-            size     = 3,
-            passes   = 2,
-            vibrancy = 0.1696,
+            size     = 6,
+            passes   = 3,
+            vibrancy = 0.25,
+            -- Si cambias estos dos, cámbialos también en theme-colors.py: de ellos depende el contraste del código
+            contrast   = 0.8916,
+            brightness = c.light and 1.0 or 0.82,
         },
     },
 
@@ -144,27 +147,24 @@ hl.config({
     },
 })
 
--- Animaciones (rápidas y sobrias)
-hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1},  {0.32, 1} } })
-hl.curve("linear",       { type = "bezier", points = { {0, 0},     {1, 1} } })
-hl.curve("almostLinear", { type = "bezier", points = { {0.5, 0.5}, {0.75, 1} } })
-hl.curve("quick",        { type = "bezier", points = { {0.15, 0},  {0.1, 1} } })
-hl.curve("overshot",     { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.08} } }) -- pequeño rebote
-hl.curve("smoothOut",    { type = "bezier", points = { {0.36, 0},  {0.66, -0.56} } })
+-- Animaciones: arrancan al instante y frenan despacio, sin rebote
+hl.curve("silk",   { type = "bezier", points = { {0.16, 1}, {0.3, 1} } })
+hl.curve("leave",  { type = "bezier", points = { {0.5, 0},  {0.9, 0.4} } })
+hl.curve("gentle", { type = "bezier", points = { {0.4, 0},  {0.2, 1} } })
 
-hl.animation({ leaf = "global",        enabled = true, speed = 10,   bezier = "default" })
-hl.animation({ leaf = "border",        enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows",       enabled = true, speed = 4.79, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn",     enabled = true, speed = 4.1,  bezier = "overshot",     style = "popin 80%" })
-hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.49, bezier = "linear",       style = "popin 87%" })
-hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.73, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.46, bezier = "almostLinear" })
-hl.animation({ leaf = "fade",          enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers",        enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,    bezier = "overshot",     style = "popin 90%" })
-hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5,  bezier = "linear",       style = "fade" })
-hl.animation({ leaf = "workspaces",    enabled = true, speed = 3.5,  bezier = "easeOutQuint", style = "slidefade 15%" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidevert" })
+hl.animation({ leaf = "global",        enabled = true, speed = 6,   bezier = "silk" })
+hl.animation({ leaf = "border",        enabled = true, speed = 8,   bezier = "gentle" })
+hl.animation({ leaf = "windows",       enabled = true, speed = 6.5, bezier = "silk" })
+hl.animation({ leaf = "windowsIn",     enabled = true, speed = 7,   bezier = "silk",   style = "popin 82%" })
+hl.animation({ leaf = "windowsOut",    enabled = true, speed = 2.6, bezier = "leave",  style = "popin 88%" })
+hl.animation({ leaf = "fade",          enabled = true, speed = 4,   bezier = "gentle" })
+hl.animation({ leaf = "fadeIn",        enabled = true, speed = 4,   bezier = "gentle" })
+hl.animation({ leaf = "fadeOut",       enabled = true, speed = 2.6, bezier = "gentle" })
+hl.animation({ leaf = "layers",        enabled = true, speed = 6,   bezier = "silk" })
+hl.animation({ leaf = "layersIn",      enabled = true, speed = 6,   bezier = "silk",   style = "popin 90%" })
+hl.animation({ leaf = "layersOut",     enabled = true, speed = 2.2, bezier = "leave",  style = "fade" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 6.5, bezier = "silk",   style = "slidefade 25%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 6, bezier = "silk",  style = "slidevert" })
 
 -----------------
 ---- ENTRADA ----

@@ -59,11 +59,11 @@ window {{ background: alpha(@bg, 0.62); backdrop-filter: blur(12px); }}
 
 
 def read_themes():
-    """{carpeta: (colores, fondos)}, con el tema actual primero."""
+    """{carpeta: (colores, fondos)}, con el tema actual primero y «Del fondo», que usa todas las imágenes, al final."""
     current = (THEMES / "current").resolve().name
     themes = {}
     folders = [d for d in THEMES.iterdir() if d.is_dir() and not d.is_symlink()]
-    for folder in sorted(folders, key=lambda d: (d.name != current, d.name)):
+    for folder in sorted(folders, key=lambda d: (d.name != current, d.name == "fondo", d.name)):
         colors = {key: quoted or plain for key, quoted, plain in
                   re.findall(r'(\w+)=(?:"([^"]*)"|(\S+))', (folder / "colors").read_text())}
         images = [p.resolve() for p in sorted((folder / "backgrounds").iterdir()) if p.suffix.lower() in TYPES and p.exists()]

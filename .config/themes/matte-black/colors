@@ -16,6 +16,5 @@ pop=ffc107       # color de contraste: logo, workspace activo y botones activos
 c0=333333 c1=d35f5f c2=7fa36b c3=e68e0d c4=7f9cbf c5=a07fbf c6=7fb3b3 c7=bebebe
 c8=6b6b6b c9=e07a7a c10=9ac286 c11=ffc107 c12=9ab3d6 c13=bb9ad6 c14=9acaca c15=eaeaea
 # Apps externas
-nvim_theme="vesper"
 vscode_theme="Vesper"
 vscode_ext="raunofreiberg.vesper"

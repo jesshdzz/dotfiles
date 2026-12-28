@@ -20,5 +20,4 @@ clock_css='font-family: "Doto", "CaskaydiaMono Nerd Font"; font-size: 19px; font
 c0=2e2e2e c1=ff3b40 c2=b4c4b4 c3=d8cfb4 c4=b4bcc8 c5=c6b8c6 c6=b4c6c6 c7=d0d0d0
 c8=7d7d7d c9=ff6266 c10=cbdacb c11=ebe2c8 c12=ccd4e0 c13=dccedc c14=ccdcdc c15=ffffff
 # Apps externas
-nvim_theme="monochrome"
 vscode_theme="Dark Modern"

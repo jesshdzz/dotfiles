@@ -16,6 +16,5 @@ pop=e69875       # color de contraste: logo, workspace activo y botones activos
 c0=475258 c1=e67e80 c2=a7c080 c3=dbbc7f c4=7fbbb3 c5=d699b6 c6=83c092 c7=d3c6aa
 c8=5c6a72 c9=e67e80 c10=a7c080 c11=dbbc7f c12=7fbbb3 c13=d699b6 c14=83c092 c15=d3c6aa
 # Apps externas
-nvim_theme="everforest"
 vscode_theme="Everforest Dark"
 vscode_ext="sainnhe.everforest"

@@ -32,6 +32,11 @@ case "${1:-restore}" in
     [[ -e "$link" ]] && pick=$(readlink -f "$link") || pick="${bgs[0]:-}" ;;
 esac
 
+# Con el tema «Del fondo» los colores salen de la imagen: hay que volver a aplicar el tema entero
+if [[ "${1:-}" =~ ^(next|set)$ && -z "${THEME_SET:-}" && "$(readlink "$THEMES/current")" == */fondo ]]; then
+  THEME_QUIET=1 exec "$HOME/.config/hypr/scripts/theme-set.sh" fondo "$pick"
+fi
+
 # shellcheck disable=SC1091
 source "$THEMES/current/colors"
 
@@ -66,20 +71,20 @@ if ! awww query >/dev/null 2>&1; then
   for _ in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.1; done
 fi
 # Transición según la acción:
-#   cambio de tema  → círculo que crece desde el centro
-#   siguiente fondo → al azar entre barrido, ola y círculo desde una esquina
+#   cambio de tema  → círculo que crece desde la barra
+#   siguiente fondo → al azar entre barrido, ola y círculo desde la barra
 #   inicio de sesión → fundido suave
 case "${1:-restore}" in
-  first) trans=(--transition-type grow --transition-pos center --transition-duration 1.4) ;;
+  first) trans=(--transition-type grow --transition-pos top --transition-duration 1.6) ;;
   next|set)
     case $((RANDOM % 3)) in
-      0) trans=(--transition-type wipe --transition-angle 30 --transition-duration 1.2) ;;
-      1) trans=(--transition-type wave --transition-angle 30 --transition-wave 30,30 --transition-duration 1.4) ;;
-      2) trans=(--transition-type grow --transition-pos top-right --transition-duration 1.4) ;;
+      0) trans=(--transition-type wipe --transition-angle 30 --transition-duration 1.5) ;;
+      1) trans=(--transition-type wave --transition-angle 30 --transition-wave 60,30 --transition-duration 1.6) ;;
+      2) trans=(--transition-type grow --transition-pos top --transition-duration 1.6) ;;
     esac ;;
   *) trans=(--transition-type fade --transition-duration 0.8) ;;
 esac
-trans+=(--transition-fps 60 --transition-step 90)
+trans+=(--transition-bezier .45,0,.1,1 --transition-fps 144 --transition-step 90)
 if [[ -n "$real" ]]; then
   awww img "$real" --resize crop "${trans[@]}" >/dev/null 2>&1
 else

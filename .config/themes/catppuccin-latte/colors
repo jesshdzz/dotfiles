@@ -16,6 +16,5 @@ pop=fe640b       # color de contraste: logo, workspace activo y botones activos
 c0=5c5f77 c1=d20f39 c2=40a02b c3=df8e1d c4=1e66f5 c5=ea76cb c6=179299 c7=acb0be
 c8=6c6f85 c9=d20f39 c10=40a02b c11=df8e1d c12=1e66f5 c13=ea76cb c14=179299 c15=bcc0cc
 # Apps externas
-nvim_theme="catppuccin-latte"
 vscode_theme="Catppuccin Latte"
 vscode_ext="Catppuccin.catppuccin-vsc"

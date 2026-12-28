@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Aplica un tema: theme-set.sh <tema> [fondo]   (sin fondo, el primero del tema)
+# El tema «fondo» saca sus colores de la imagen; sin fondo, usa la que ya esté puesta.
 # Los temas viven en ~/.config/themes/<tema>/ (archivo «colors» + carpeta «backgrounds»).
 set -euo pipefail
 
@@ -10,9 +11,26 @@ if [[ -z "$theme" || ! -f "$THEMES/$theme/colors" ]]; then
   exit 1
 fi
 
-# shellcheck disable=SC1090
-source "$THEMES/$theme/colors"
+scripts="$HOME/.config/hypr/scripts"
+wall="${2:-}"
+only=()   # imágenes que cuentan para el contraste: todas las del tema o, en «Del fondo», solo la suya
+if [[ "$theme" == fondo ]]; then
+  [[ -f "$wall" ]] || wall=$(readlink -e "$THEMES/current-background") || wall=$(find -L "$THEMES/fondo/backgrounds" -type f -iname '*.jpg' | sort | head -1)
+  if ! palette=$("$scripts/theme-colors.py" fondo "$wall"); then   # imagen dañada: no se toca nada
+    notify-send "No pude leer esa imagen" "$(basename "$wall")"
+    exit 1
+  fi
+  printf '%s\n' "$palette" > "$THEMES/fondo/colors"
+  only=("$wall")
+fi
+
+# current-colors: la paleta del tema con los colores corregidos para leerse sobre el vidrio. De ahí leen las apps.
+{ cat "$THEMES/$theme/colors"; "$scripts/theme-colors.py" legible "$THEMES/$theme" "${only[@]}"; } > "$THEMES/current-colors.tmp"
+mv "$THEMES/current-colors.tmp" "$THEMES/current-colors"
+# shellcheck disable=SC1091
+source "$THEMES/current-colors"
 ln -sfn "$THEMES/$theme" "$THEMES/current"
+if [[ "$mode" == light ]]; then light=true; else light=false; fi
 
 # Color de contraste (si el tema no lo define, se usa el acento)
 pop="${pop:-$accent}"
@@ -29,7 +47,7 @@ rgb() { printf '%d, %d, %d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
 hypr="$HOME/.config/hypr/hyprland.lua"
 block=$(cat <<EOF
 -- THEME-START (generado por theme-set.sh, no editar a mano)
-local c = { bg = "$bg", fg = "$fg", accent = "$accent", accent2 = "$accent2", inactive = "$inactive", pop = "$pop" }
+local c = { bg = "$bg", fg = "$fg", accent = "$accent", accent2 = "$accent2", inactive = "$inactive", pop = "$pop", light = $light }
 -- THEME-END
 EOF
 )
@@ -66,6 +84,9 @@ EOF
 ############################
 cat > "$HOME/.config/alacritty/theme.toml" <<EOF
 # $name (generado por theme-set.sh)
+[window]
+opacity = $opacity
+
 [colors.primary]
 background = "#$bg"
 foreground = "#$fg"
@@ -288,16 +309,17 @@ fi
 ############################
 # Fondo + hyprlock
 ############################
-if [[ -n "${2:-}" ]]; then
-  "$HOME/.config/hypr/scripts/theme-bg.sh" set "$2"
+export THEME_SET=1   # theme-bg.sh no debe volver a llamar a este script
+if [[ -n "$wall" ]]; then
+  "$scripts/theme-bg.sh" set "$wall"
 else
-  "$HOME/.config/hypr/scripts/theme-bg.sh" first
+  "$scripts/theme-bg.sh" first
 fi
 
 ############################
 # Apps externas (Neovim, VS Code, navegadores, Starship, cava, iconos)
 ############################
-"$HOME/.config/hypr/scripts/theme-apps.sh"
+"$scripts/theme-apps.sh"
 
 ############################
 # Recargar todo
@@ -308,4 +330,4 @@ swaync-client -rs >/dev/null 2>&1 || true
 systemctl --user restart swayosd || true
 touch "$HOME/.config/alacritty/alacritty.toml"   # Alacritty recarga los colores al instante
 
-notify-send -t 2500 "Tema aplicado" "$name"
+[[ -n "${THEME_QUIET:-}" ]] || notify-send -t 2500 "Tema aplicado" "$name"
